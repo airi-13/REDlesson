@@ -13,21 +13,30 @@ function updatePriceDisplay(){
  if(!current){$("priceDisplay").textContent="講習を選択すると料金案内が表示されます。";return;}
  const grade=$("grade").value,setKey=$("setCount").value;
  const price=Number((current.prices[setKey]||{})[grade]||0);
- const keys=Object.keys(current.prices||{}).sort((x,y)=>{if(x==="通い放題")return 1;if(y==="通い放題")return -1;return Number(x)-Number(y);});
- const tableRows=keys.map(key=>{const row=current.prices[key]||{};const label=key==="通い放題"?"通い放題":key+"セット";return "<tr><th>"+label+"</th>"+grades.map(g=>"<td>"+(Number(row[g]||0)?Number(row[g]).toLocaleString("ja-JP")+"円":"－")+"</td>").join("")+"</tr>";}).join("");
+ const keys=["0",...Object.keys(current.prices||{}).filter(x=>x!=="0").sort((x,y)=>{if(x==="通い放題")return 1;if(y==="通い放題")return -1;return Number(x)-Number(y);})];
+ const tableRows=keys.map(key=>{const row=current.prices[key]||{};const label=key==="通い放題"?"通い放題":key+"セット";return "<tr><th>"+label+"</th>"+grades.map(g=>"<td>"+(key==="0"?"0円":Number(row[g]||0)?Number(row[g]).toLocaleString("ja-JP")+"円":"－")+"</td>").join("")+"</tr>";}).join("");
  const table="<div class='table-wrap'><table class='course-price-table'><thead><tr><th>セット回数</th>"+grades.map(g=>"<th>"+esc(g)+"</th>").join("")+"</tr></thead><tbody>"+tableRows+"</tbody></table></div>";
  const selected=grade&&setKey?(price?"<br><br><strong>"+esc(grade)+"・"+(setKey==="通い放題"?"通い放題":setKey+"セット")+"："+price.toLocaleString("ja-JP")+"円</strong>":"<br><br>この学年・セット回数の料金は未設定です。"):"<br><br>学年区分とセット回数を選択すると該当料金が表示されます。";
- $("priceDisplay").innerHTML=(current.priceText?esc(current.priceText).replace(/\n/g,"<br>")+"<br>":"")+"<strong>"+esc(current.type)+" 料金表</strong>"+table+selected+(current.priceNote?"<br>"+esc(current.priceNote):"");
+ const campFee=current.campPriceText?"<div class='camp-fee'><strong>合宿料金：</strong>"+esc(current.campPriceText)+"</div>":"<div class='camp-fee'><strong>合宿料金：</strong>教室で設定中</div>";
+ $("priceDisplay").innerHTML=(current.priceText?esc(current.priceText).replace(/\n/g,"<br>")+"<br>":"")+"<strong>"+esc(current.type)+" 料金表</strong>"+table+selected+campFee+(current.priceNote?"<br>"+esc(current.priceNote):"");
 }
 function renderSetOptions(){
  const select=$("setCount"),previous=select.value,grade=$("grade").value;
  const subjectCount=selectedSubjects().length;
- const counts=(current&&current.availableSetCounts||[]).filter(key=>{
+ const counts=["0",...(current&&current.availableSetCounts||[]).filter(key=>{
   const available=grade?Number((current.prices[String(key)]||{})[grade]||0)>0:grades.some(g=>Number((current.prices[String(key)]||{})[g]||0)>0);
   return available&&(key==="通い放題"||Number(key)>=subjectCount);
- });
- select.innerHTML='<option value="">選択してください</option>'+counts.map(key=>'<option value="'+esc(key)+'">'+(key==="通い放題"?"通い放題":key+"セット")+'</option>').join("");
+ })];
+ select.innerHTML='<option value="">選択してください</option>'+counts.map(key=>'<option value="'+esc(key)+'">'+(key==="通い放題"?"通い放題":key==="0"?"0セット":key+"セット")+'</option>').join("");
  if(counts.includes(previous))select.value=previous;else select.value="";
+}
+function updateSetMode(){
+ const isAbsence=$("setCount").value==="0";
+ $("slotDays").classList.toggle("hidden",isAbsence);
+ $("slotsCount").classList.toggle("hidden",isAbsence);
+ $("slotsError").classList.toggle("hidden",isAbsence);
+ $("absenceReasonWrap").classList.toggle("hidden",!isAbsence);
+ if(isAbsence)$("slotDays").querySelectorAll("input:checked").forEach(x=>x.checked=false);
 }
 function selectedSubjects(){return [...$("subjects").querySelectorAll("input:checked")].map(x=>x.value);}
 function selectedSlots(){return [...document.querySelectorAll(".pair-choice input:checked")].map(x=>({date:x.dataset.date,pair:x.value}));}
@@ -40,31 +49,36 @@ function renderCourse(){
  function refresh(){const occupied=new Set();selectedSlots().forEach(x=>pairs.find(p=>p.id===x.pair).slots.forEach(s=>occupied.add(x.date+"|"+s)));$("slotDays").querySelectorAll("input").forEach(input=>{if(input.checked){input.disabled=false;return;}input.disabled=pairs.find(p=>p.id===input.value).slots.some(s=>occupied.has(input.dataset.date+"|"+s));});}
  $("slotDays").querySelectorAll("input").forEach(x=>x.addEventListener("change",()=>{refresh();validate();}));
 }
-function required(){const key=$("setCount").value;if(key==="通い放題")return 0;return Number(key||0)*Number(current&&current.lessonsPerSet||0);}
+function required(){const key=$("setCount").value;if(key==="通い放題"||key==="0")return 0;return Number(key||0)*Number(current&&current.lessonsPerSet||0);}
 function validate(){
  const id=$("studentId").value.trim(),name=$("studentName").value.trim(),email=$("email").value.trim(),grade=$("grade").value;
  const needed=required(),chosen=selectedSlots().length;
  const unlimited=$("setCount").value==="通い放題",setKey=$("setCount").value;
- const enoughSets=unlimited||(!!setKey&&Number(setKey)>=selectedSubjects().length);
- $("minimumCount").textContent=unlimited?"通い放題：最低必要コマ数の指定はありません。希望する授業コマを登録してください。":needed?"最低必要コマ数："+needed+"コマ（"+setKey+"セット×"+current.lessonsPerSet+"回）":"受講科目数以上のセット数を選択すると必要コマ数が表示されます。";
+ const absence=setKey==="0";
+ const enoughSets=absence||unlimited||(!!setKey&&Number(setKey)>=selectedSubjects().length);
+ updateSetMode();
+ const absenceReason=$("absenceReason").value.trim();
+ $("minimumCount").textContent=absence?"0セット：講習コマの登録は不要です。欠席理由を入力してください。":unlimited?"通い放題：最低必要コマ数の指定はありません。希望する授業コマを登録してください。":needed?"最低必要コマ数："+needed+"コマ（"+setKey+"セット×"+current.lessonsPerSet+"回）":"受講科目数以上のセット数を選択すると必要コマ数が表示されます。";
  $("setCountError").textContent=setKey&&!enoughSets?"選択科目数（"+selectedSubjects().length+"科目）以上のセット数を選択してください。":"";
- $("slotsCount").textContent=unlimited?"選択："+chosen+"コマ（通い放題・最低数の指定なし）":"選択："+chosen+"コマ／必要："+needed+"コマ";
+ $("slotsCount").textContent=absence?"欠席登録のためコマ選択は不要です。":unlimited?"選択："+chosen+"コマ（通い放題・最低数の指定なし）":"選択："+chosen+"コマ／必要："+needed+"コマ";
  $("studentIdError").textContent=id&&/^1139\d{5}$/.test(id)?"": "生徒番号は1139で始まる9桁の半角数字で入力してください。";
  $("studentNameError").textContent=name?"":"氏名を入力してください。";
  $("emailError").textContent=email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?"":"メールアドレスを正しく入力してください。";
  $("courseTypeError").textContent=current?"":"講習種別を選択してください。";
  $("gradeError").textContent=grade?"":"学年区分を選択してください。";
  $("subjectsError").textContent=selectedSubjects().length?"":"受講科目を1つ以上選択してください。";
- $("slotsError").textContent=!unlimited&&needed&&chosen<needed?"あと"+(needed-chosen)+"コマ選択してください。":"";
+ $("absenceReasonError").textContent=absence&&!absenceReason?"欠席理由を入力してください。":"";
+ $("slotsError").textContent=!absence&&!unlimited&&needed&&chosen<needed?"あと"+(needed-chosen)+"コマ選択してください。":"";
  const price=Number(current&&current.prices&&current.prices[setKey]&&current.prices[setKey][grade]||0);
- const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&!!setKey&&price>0&&selectedSubjects().length>0&&enoughSets&&(unlimited||needed>0&&chosen>=needed);
+ const priceValid=absence?true:price>0;
+ const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&!!setKey&&priceValid&&selectedSubjects().length>0&&enoughSets&&(absence?!!absenceReason:unlimited||needed>0&&chosen>=needed);
  $("confirmButton").disabled=!ok;
  return ok;
 }
-function collect(){const grade=$("grade").value,setCount=$("setCount").value,totalPrice=Number((current.prices[String(setCount)]||{})[grade]||0);return {action:"course",grade:grade,totalPrice:totalPrice,studentId:$("studentId").value.trim(),studentName:$("studentName").value.trim(),email:$("email").value.trim(),courseType:current.type,subjects:selectedSubjects(),setCount:setCount,slots:selectedSlots(),campDates:[...$("campDays").querySelectorAll("input:checked")].map(x=>x.value),notes:$("notes").value.trim()};}
+function collect(){const grade=$("grade").value,setCount=$("setCount").value,totalPrice=Number((current.prices[String(setCount)]||{})[grade]||0),absenceReason=$("absenceReason").value.trim(),normalNotes=$("notes").value.trim();return {action:"course",grade:grade,totalPrice:totalPrice,studentId:$("studentId").value.trim(),studentName:$("studentName").value.trim(),email:$("email").value.trim(),courseType:current.type,subjects:selectedSubjects(),setCount:setCount,slots:selectedSlots(),campDates:[...$("campDays").querySelectorAll("input:checked")].map(x=>x.value),absenceReason:absenceReason,notes:normalNotes};}
 function showConfirm(){
  const d=collect(),camp=current.campDates.map((date,i)=>(i+1)+"日目："+(d.campDates.includes(date)?"参加":"不参加")+"（"+fmt(date)+"）").join("、")||"設定なし";
- const rows=[["生徒番号",d.studentId],["生徒氏名",d.studentName],["講習種別",d.courseType],["講習日程",current.ranges.map(r=>r.label+"："+fmt(r.startDate)+"～"+fmt(r.endDate)).join("／")],["学年区分",d.grade],["受講科目",d.subjects.join("、")],["セット数",d.setCount==="通い放題"?"通い放題":d.setCount+"セット"],["最低必要コマ数",d.setCount==="通い放題"?"指定なし":required()+"コマ"],["登録コマ",d.slots.map(x=>fmt(x.date)+" "+x.pair).join("／")],["合宿参加",camp],["料金",d.totalPrice.toLocaleString("ja-JP")+"円"],["連絡事項",d.notes||"なし"],["メールアドレス",d.email]];
+ const rows=[["生徒番号",d.studentId],["生徒氏名",d.studentName],["講習種別",d.courseType],["講習日程",current.ranges.map(r=>r.label+"："+fmt(r.startDate)+"～"+fmt(r.endDate)).join("／")],["学年区分",d.grade],["受講科目",d.subjects.join("、")],["セット数",d.setCount==="通い放題"?"通い放題":d.setCount==="0"?"0セット（欠席）":d.setCount+"セット"],["最低必要コマ数",d.setCount==="通い放題"?"指定なし":required()+"コマ"],...(d.setCount==="0"?[["欠席理由",d.absenceReason]]:[["登録コマ",d.slots.map(x=>fmt(x.date)+" "+x.pair).join("／")||"登録なし"]]),["合宿参加",camp],["講習料金",d.totalPrice.toLocaleString("ja-JP")+"円"],["合宿料金",current.campPriceText||"教室で設定中"],["連絡事項",d.notes||"なし"],["メールアドレス",d.email]];
  $("confirmationItems").innerHTML=rows.map(([k,v])=>"<div class='confirmation-item'><div class='confirmation-label'>"+esc(k)+"</div><div class='confirmation-value'>"+esc(v)+"</div></div>").join("");
  form.classList.add("hidden");$("confirmation").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -85,7 +99,7 @@ async function init(){
 }
 $("courseType").addEventListener("change",()=>{renderCourse();validate();});
 $("grade").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();validate();});
-$("subjects").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();validate();});$("setCount").addEventListener("change",()=>{updatePriceDisplay();validate();});
+$("subjects").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();validate();});$("setCount").addEventListener("change",()=>{updatePriceDisplay();updateSetMode();validate();});
 form.addEventListener("input",validate);form.addEventListener("change",validate);
 form.addEventListener("submit",e=>{e.preventDefault();if(validate())showConfirm();});
 $("backButton").addEventListener("click",()=>{$("confirmation").classList.add("hidden");form.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});});
