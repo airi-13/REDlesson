@@ -24,18 +24,18 @@
         <li>春期・冬期講習は1セット4コマ、夏期講習は1セット5コマです。</li>
         <li>必要コマ数は「セット数×1セットの授業回数」で計算します。</li>
         <li>1コマは連続する40分枠2つ（80分）です。</li>
-        <li>0セットを選択する場合は欠席登録となり、欠席理由の入力が必要です。</li>
+        <li>不参加の場合は0セットで登録してください。</li>
       </ul>
       <h3>合宿について</h3>
       <ul>
-        <li>合宿の日程・参加可否・料金は申請フォーム内でご確認ください。</li>
-        <li>合宿は「参加しない」「1日参加」「全日参加」から選択してください。QUREOは合宿対象外です。</li>
+        <li>合宿の日程は、参加者の状況に応じて変更になる可能性があります。</li>
+        <li>QUREOは合宿対象外です。中学3年生は合宿参加必須です。それ以外の学年も、苦手科目がある場合は基本的に参加をおすすめします。</li>
       </ul>
       <h3>申請・料金について</h3>
       <ul>
-        <li>申請内容を送信する前に、入力内容を確認する画面が表示されます。</li>
-        <li>講習料金・合宿料金は、教室が設定した金額をご確認ください。</li>
-        <li>申請後、入力いただいたメールアドレスに受付確認メールを送信します。</li>
+        <li>講習期間中は通常授業を一切実施しません。</li>
+        <li>講習料金・合宿料金は、翌月の通常授業料と合わせてご請求します。</li>
+        <li>申請内容・料金・日程の控えを、入力いただいたメールアドレス宛に送信します。必ずメールをご確認ください。</li>
       </ul>
     </div>
     <div class="rule-confirm">
@@ -64,10 +64,10 @@
         <div id="absenceReasonWrap" class="field hidden"><label for="absenceReason">欠席理由 <span class="required">必須</span></label><textarea id="absenceReason" rows="3" placeholder="欠席する理由を入力してください"></textarea><p id="absenceReasonError" class="error"></p></div>
       </div>
     </section>
-    <section class="card course-block" id="campSection"><div class="section-heading"><h2>合宿</h2></div><p class="help">参加区分を選択してください。1日参加は参加日を1日、全日参加はすべての日程に参加します。</p><div id="campParticipation" class="subject-grid"><label class="choice"><input type="radio" name="campParticipation" value="none" checked><span>参加しない</span></label><label class="choice"><input type="radio" name="campParticipation" value="one_day"><span>1日参加</span></label><label class="choice"><input type="radio" name="campParticipation" value="all_days"><span>全日参加</span></label></div><div id="campDays" class="camp-days"><p class="muted">合宿日程は設定されていません。</p></div><p id="campPriceDisplay" class="info-panel"></p></section>
+    <section class="card course-block" id="campSection"><div class="section-heading"><h2>合宿</h2></div><p class="help">参加する日程にチェックを入れてください。初期状態では全日程にチェックが入っています。参加しない日程はチェックを外してください。</p><div id="campDays" class="camp-days"><p class="muted">合宿日程は設定されていません。</p></div><p id="campPriceDisplay" class="info-panel"></p></section>
     <section class="card course-block">
       <div class="section-heading"><h2>料金と確認</h2></div><div id="priceDisplay" class="info-panel">講習を選択すると料金案内が表示されます。</div>
-      <div class="course-subsection"><h3>注意事項</h3><ul class="notice-list"><li>登録内容を確認のうえ送信してください。</li><li>コマは連続する40分枠2つで1コマ（80分）です。</li><li>選択科目数以上のセット数が必要です。</li><li>必要コマ数はセット数×1セットの授業回数で計算します。</li><li>講習日程・料金は教室が設定した内容を表示しています。</li></ul></div>
+      <div class="course-subsection"><h3>注意事項</h3><ul class="notice-list"><li>登録内容を確認のうえ送信してください。</li><li>コマは連続する40分枠2つで1コマ（80分）です。</li><li>選択科目数以上のセット数が必要です。</li><li>必要コマ数はセット数×1セットの授業回数で計算します。</li><li>講習期間中は通常授業を一切実施しません。</li><li>講習料金・合宿料金は翌月の通常授業料と合わせてご請求します。</li><li>申請内容・料金・日程の控えメールを必ずご確認ください。</li></ul></div>
       <div data-common-block="other"></div>
     </section>
     <div class="buttons"><button id="confirmButton" class="primary-button" type="submit" disabled>入力内容を確認する</button></div>
@@ -77,7 +77,7 @@
     <div class="confirm-actions"><button id="backButton" class="secondary-button" type="button">入力画面に戻る</button><button id="submitButton" class="primary-button" type="button">この内容で申請する</button></div>
     <p id="loading" class="loading hidden">送信しています。しばらくお待ちください。</p>
   </section>
-  <section id="success" class="card success-card hidden"><div class="success-mark">✓</div><h2>講習登録を受け付けました</h2><p>入力いただいたメールアドレスに受付確認メールを送信します。</p><a class="primary-button link-button" href="../">RED天王台教室トップへ</a></section>
+  <section id="success" class="card success-card hidden"><div class="success-mark">✓</div><h2>講習登録を受け付けました</h2><p>申請内容・料金・日程の控えを、入力いただいたメールアドレス宛に送信します。必ずご確認ください。</p><a class="primary-button link-button" href="../">RED天王台教室トップへ</a></section>
   <footer>© RED天王台教室</footer>
 </main>
 <script src="../common.js?v=20261011-1"></script>
