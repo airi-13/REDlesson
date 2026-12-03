@@ -1824,7 +1824,7 @@ function setupCourseSpreadsheet(){
  const ss=getCourseSpreadsheet_();
  let sh=ss.getSheetByName(COURSE_CONFIG_SHEET);
  if(!sh)sh=ss.insertSheet(COURSE_CONFIG_SHEET);
- const isCurrentCompact=sh.getRange(1,1).getDisplayValue()==="春期講習 料金設定" && sh.getRange(29,1).getDisplayValue()==="講習種別";
+ const isCurrentCompact=sh.getRange(1,1).getDisplayValue()==="春期講習 料金設定" && sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1).getDisplayValue()==="講習種別";
  const currentPriceHeaders=sh.getRange(2,1,1,8).getDisplayValues()[0];
  const hasQureoColumns=currentPriceHeaders[6]==="QUREO初級"&&currentPriceHeaders[7]==="QUREO中級";
  const isNewCompact=sh.getRange(1,1).getDisplayValue()==="春期講習 料金設定" && sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1).getDisplayValue()==="講習種別" && hasQureoColumns;
