@@ -1800,7 +1800,7 @@ function submitMeetingApplication_(data) {
 ===================================================== */
 const COURSE_CONFIG_SHEET = "講習設定";
 const COURSE_APPLICATION_SHEET = "講習申請一覧";
-const COURSE_GRADE_KEYS = ["小4以下","小5・6","中1・2","中3・高1","高2・3"];
+const COURSE_GRADE_KEYS = ["小4以下","小5・6","中1・2","中3・高1","高2・3","QUREO初級","QUREO中級"];
 const COURSE_SEASON_CONFIG = [
   {type:"春期講習", title:"春期講習 料金設定", titleRow:1, headerRow:2, priceStart:3, numericSets:5, lessonsPerSet:4},
   {type:"夏期講習", title:"夏期講習 料金設定", titleRow:10, headerRow:11, priceStart:12, numericSets:6, lessonsPerSet:5},
@@ -1825,7 +1825,9 @@ function setupCourseSpreadsheet(){
  let sh=ss.getSheetByName(COURSE_CONFIG_SHEET);
  if(!sh)sh=ss.insertSheet(COURSE_CONFIG_SHEET);
  const isCurrentCompact=sh.getRange(1,1).getDisplayValue()==="春期講習 料金設定" && sh.getRange(29,1).getDisplayValue()==="講習種別";
- const isNewCompact=sh.getRange(1,1).getDisplayValue()==="春期講習 料金設定" && sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1).getDisplayValue()==="講習種別";
+ const currentPriceHeaders=sh.getRange(2,1,1,8).getDisplayValues()[0];
+ const hasQureoColumns=currentPriceHeaders[6]==="QUREO初級"&&currentPriceHeaders[7]==="QUREO中級";
+ const isNewCompact=sh.getRange(1,1).getDisplayValue()==="春期講習 料金設定" && sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1).getDisplayValue()==="講習種別" && hasQureoColumns;
  if(!isNewCompact){
   const hasData=sh.getLastRow()>0;
   let schedule=[],savedPrices={};
@@ -1853,12 +1855,12 @@ function setupCourseSpreadsheet(){
   sh.getDataRange().breakApart();sh.clear();
   COURSE_SEASON_CONFIG.forEach(season=>{
    sh.getRange(season.titleRow,1).setValue(season.title);
-   sh.getRange(season.headerRow,1,1,6).setValues([["セット回数","小4以下","小5・6","中1・2","中3・高1","高2・3"]]);
-   const rows=[];for(let n=1;n<=season.numericSets;n++)rows.push([n,"","","","",""]);
-   rows.push([COURSE_UNLIMITED_LABEL,"","","","",""]);
+   sh.getRange(season.headerRow,1,1,8).setValues([["セット回数","小4以下","小5・6","中1・2","中3・高1","高2・3","QUREO初級","QUREO中級"]]);
+   const rows=[];for(let n=1;n<=season.numericSets;n++)rows.push([n,"","","","","","",""]);
+   rows.push([COURSE_UNLIMITED_LABEL,"","","","","","",""]);
    const old=savedPrices[season.type]||[];
-   rows.forEach((row,i)=>{const oldRow=old.find(x=>String(x[0])===String(row[0]));if(oldRow)rows[i]=oldRow;});
-   sh.getRange(season.priceStart,1,rows.length,6).setValues(rows);
+   rows.forEach((row,i)=>{const oldRow=old.find(x=>String(x[0])===String(row[0]));if(oldRow)rows[i]=row.map((value,col)=>col<oldRow.length?oldRow[col]:value);});
+   sh.getRange(season.priceStart,1,rows.length,8).setValues(rows);
   });
   sh.getRange(COURSE_SCHEDULE_TITLE_ROW,1).setValue("講習日程・受付設定");
   sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1,1,COURSE_SCHEDULE_HEADERS.length).setValues([COURSE_SCHEDULE_HEADERS]);
@@ -1869,9 +1871,9 @@ function setupCourseSpreadsheet(){
  sh.getRange(1,1,sh.getMaxRows(),sh.getMaxColumns()).clearDataValidations();sh.setFrozenRows(2);
  COURSE_SEASON_CONFIG.forEach(season=>{
   const rowCount=season.numericSets+1;
-  sh.getRange(season.priceStart,2,rowCount,5).setNumberFormat("#,##0");
-  sh.getRange(season.titleRow,1,1,6).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
-  sh.getRange(season.headerRow,1,1,6).setFontWeight("bold").setBackground("#f3f3f3");
+  sh.getRange(season.priceStart,2,rowCount,7).setNumberFormat("#,##0");
+  sh.getRange(season.titleRow,1,1,8).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
+  sh.getRange(season.headerRow,1,1,8).setFontWeight("bold").setBackground("#f3f3f3");
  });
  const scheduleEnd=COURSE_SCHEDULE_START_ROW+2;
  sh.getRange(COURSE_SCHEDULE_START_ROW,2,3,4).setNumberFormat("yyyy/mm/dd");
@@ -1905,7 +1907,7 @@ function getCourseConfig_(){
  if(!sh||sh.getLastRow()<COURSE_SCHEDULE_START_ROW+2)return{success:true,configured:!!sh,courses:[]};
  const pricesByType={};
  COURSE_SEASON_CONFIG.forEach(season=>{
-  const values=sh.getRange(season.priceStart,1,season.numericSets+1,6).getValues(),bySet={};
+  const values=sh.getRange(season.priceStart,1,season.numericSets+1,8).getValues(),bySet={};
   values.forEach(row=>{const key=String(row[0]||"").trim();if(!key)return;const gradePrices={};COURSE_GRADE_KEYS.forEach((grade,i)=>gradePrices[grade]=Number(row[i+1])||0);bySet[key]=gradePrices;});
   pricesByType[season.type]=bySet;
  });
