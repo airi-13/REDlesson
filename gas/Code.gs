@@ -1836,7 +1836,7 @@ function setupCourseSpreadsheet(){
    while(ss.getSheetByName(backupName))backupName=backupBase+"_"+(n++);
    sh.copyTo(ss).setName(backupName);
    if(isCurrentCompact){
-    [3,12,21].forEach((start,index)=>{savedPrices[COURSE_SEASON_CONFIG[index].type]=sh.getRange(start,1,6,6).getValues();});
+    [3,12,21].forEach((start,index)=>{savedPrices[COURSE_SEASON_CONFIG[index].type]=sh.getRange(start,1,COURSE_SEASON_CONFIG[index].numericSets+1,6).getValues();});
     schedule=sh.getRange(30,1,3,COURSE_SCHEDULE_HEADERS.length).getValues();
    }else if(sh.getRange(1,1).getDisplayValue()==="春期講習 料金設定" && sh.getRange(71,1).getDisplayValue()==="講習種別"){
     [3,26,49].forEach((start,index)=>{savedPrices[COURSE_SEASON_CONFIG[index].type]=sh.getRange(start,1,6,6).getValues();});
