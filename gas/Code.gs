@@ -1828,7 +1828,14 @@ function setupCourseSpreadsheet(){
  const currentPriceHeaders=sh.getRange(2,1,1,8).getDisplayValues()[0];
  const hasQureoColumns=currentPriceHeaders[6]==="QUREO初級"&&currentPriceHeaders[7]==="QUREO中級";
  const isNewCompact=sh.getRange(1,1).getDisplayValue()==="春期講習 料金設定" && sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1).getDisplayValue()==="講習種別" && hasQureoColumns;
- if(!isNewCompact){
+ if(isCurrentCompact && !hasQureoColumns){
+  // 既存の料金表にQUREO列だけを追加する。既存料金・日程・合宿設定には触れない。
+  COURSE_SEASON_CONFIG.forEach(season=>{
+   sh.getRange(season.headerRow,7,1,2).setValues([["QUREO初級","QUREO中級"]]);
+   sh.getRange(season.headerRow,7,1,2).setFontWeight("bold").setBackground("#f3f3f3");
+   sh.getRange(season.priceStart,7,season.numericSets+1,2).setNumberFormat("#,##0");
+  });
+ }else if(!isNewCompact){
   const hasData=sh.getLastRow()>0;
   let schedule=[],savedPrices={};
   if(hasData){
