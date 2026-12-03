@@ -648,7 +648,6 @@ function getPeriodText_(periods) {
 /* =====================================================
    テキスト購入
 ===================================================== */
-
 function handlePurchaseJsonp_(e) {
   const raw = String(e.parameter.data || "");
   if (!raw) throw new Error("購入申請データがありません。");
@@ -1297,8 +1296,7 @@ function migratePlanChangeSheetColumns_(sh, targetHeaders) {
   const missingHeaders = targetHeaders.filter(function(header) {
     return headerIndex[header] === undefined;
   });
-  if (missingHeaders.length) {
-    throw new Error(
+  if (missingHeaders.length) {    throw new Error(
       "プラン変更申請シートの見出しを自動整理できません。見つからない見出し：" +
       missingHeaders.join("、") +
       "。既存データ保護のため登録を中止しました。"
@@ -1942,9 +1940,10 @@ function submitCourseApplication_(data){
  const season=COURSE_SEASON_CONFIG.find(x=>x.type===type);if(!season)throw new Error("講習種別を確認してください。");
  if(!unlimited&&(!Number.isInteger(sets)||sets<1||sets>season.numericSets))throw new Error("セット数を選択してください。");
  const conf=getCourseConfig_().courses.find(x=>x.type===type);if(!conf)throw new Error("この講習は現在受付していません。");
- const min=unlimited?0:subjects.length*sets*season.lessonsPerSet,pairs=["①②","②③","③④","④⑤"],seen=new Set(),norm=[];
+ if(!unlimited&&sets<subjects.length)throw new Error("選択科目数（"+subjects.length+"科目）以上のセット数を選択してください。");
+ const min=unlimited?0:sets*season.lessonsPerSet,pairs=["①②","②③","③④","④⑤"],seen=new Set(),norm=[];
  slots.forEach(x=>{const date=String(x.date||""),pair=String(x.pair||"");if(!conf.dates.includes(date)||!pairs.includes(pair))throw new Error("選択した講習日程・コマを確認してください。");if(seen.has(date+"|"+pair))throw new Error("同じコマが重複しています。");seen.add(date+"|"+pair);const occupied=pair.split("").map(n=>date+"|"+n);if(occupied.some(k=>norm.some(y=>y.occupied.includes(k))))throw new Error("同じ時間帯を重複して選択できません。");norm.push({date,pair,occupied});});
- if(norm.length<min)throw new Error("必要コマ数が不足しています。選択科目数×セット数×1セットの授業回数（"+season.lessonsPerSet+"回）の"+min+"コマ以上を登録してください。");
+ if(norm.length<min)throw new Error("必要コマ数が不足しています。セット数×1セットの授業回数（"+season.lessonsPerSet+"回）の"+min+"コマ以上を登録してください。");
  if(conf.campDates.length&&camp.some(x=>!conf.campDates.includes(x)))throw new Error("合宿参加日の選択内容を確認してください。");
  const total=Number((conf.prices[setValue]||{})[grade]||0);if(!total)throw new Error("選択した学年・セット回数の料金が設定されていません。");
  const sh=getCourseSpreadsheet_().getSheetByName(COURSE_APPLICATION_SHEET);if(!sh)throw new Error("講習申請一覧シートがありません。");
