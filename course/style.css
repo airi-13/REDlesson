@@ -3,3 +3,14 @@
 .table-wrap{width:100%;overflow-x:auto;margin-top:10px}.course-price-table{border-collapse:collapse;width:100%;min-width:560px;background:#fff;font-size:12px}.course-price-table th,.course-price-table td{border:1px solid #d8e0e4;padding:8px 6px;text-align:center;white-space:nowrap}.course-price-table thead th{background:#fff0f1;color:#8f0009}.course-price-table tbody th{background:#f5f7f8}.course-price-table td{font-variant-numeric:tabular-nums}
 
 .camp-fee{margin-top:12px;padding:10px 12px;border-radius:8px;background:#fff4f4;line-height:1.7}.field textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cfd6da;border-radius:8px;font:inherit}
+
+/* 申請前の概要・注意事項 */
+.intro-card{margin-bottom:18px}
+.course-overview h2{font-size:21px;margin:0 0 10px;color:#30383d}
+.course-overview>p{line-height:1.7;margin:0 0 18px}
+.course-overview h3{font-size:16px;margin:20px 0 8px;padding-left:10px;border-left:4px solid #e60012}
+.course-overview ul{padding-left:22px;margin:0;line-height:1.9;font-size:14px}
+.rule-confirm{margin-top:22px;padding-top:18px;border-top:1px solid #e5e9ec;text-align:center}
+.rule-check{display:flex;align-items:center;justify-content:center;gap:9px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:13px}
+.rule-check input{width:20px;height:20px;margin:0;accent-color:#e60012}
+.rule-confirm .primary-button{width:100%;max-width:360px}
