@@ -2,7 +2,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const form=$("courseForm"), load=$("loadMessage");
-let courses=[], current=null;\nconst ruleIntro=$("ruleIntro"), ruleAcknowledged=$("ruleAcknowledged"), ruleConfirm=$("ruleConfirm");
+let courses=[], current=null;
+const ruleIntro=$("ruleIntro"), ruleAcknowledged=$("ruleAcknowledged"), ruleConfirm=$("ruleConfirm");
 const pairs=[{id:"①②",label:"①＋②",time:"15:00～16:25",slots:["①","②"]},{id:"②③",label:"②＋③",time:"15:45～17:10",slots:["②","③"]},{id:"③④",label:"③＋④",time:"16:30～17:55",slots:["③","④"]},{id:"④⑤",label:"④＋⑤",time:"17:15～18:40",slots:["④","⑤"]}];
 const week=["日","月","火","水","木","金","土"];
 const grades=["小4以下","小5・6","中1・2","中3・高1","高2・3","QUREO初級","QUREO中級"];
@@ -18,7 +19,8 @@ function updatePriceDisplay(){
  const table="<div class='table-wrap'><table class='course-price-table'><thead><tr><th>セット回数</th>"+grades.map(g=>"<th>"+esc(g)+"</th>").join("")+"</tr></thead><tbody>"+tableRows+"</tbody></table></div>";
  const selected=grade&&setKey?(setKey==="0"?"<br><br><strong>"+esc(grade)+"・0セット（欠席登録）：0円</strong>":price?"<br><br><strong>"+esc(grade)+"・"+(setKey==="通い放題"?"通い放題":setKey+"セット")+"："+price.toLocaleString("ja-JP")+"円</strong>":"<br><br>この学年・セット回数の料金は未設定です。"):"<br><br>学年区分とセット回数を選択すると該当料金が表示されます。";
  const campFee=current.campPriceText?"<div class='camp-fee'><strong>合宿料金：</strong>"+esc(current.campPriceText)+"</div>":"<div class='camp-fee'><strong>合宿料金：</strong>教室で設定中</div>";
- $("priceDisplay").innerHTML=(current.priceText?esc(current.priceText).replace(/\n/g,"<br>")+"<br>":"")+"<strong>"+esc(current.type)+" 料金表</strong>"+table+selected+campFee+(current.priceNote?"<br>"+esc(current.priceNote):"");
+ $("priceDisplay").innerHTML=(current.priceText?esc(current.priceText).replace(/
+/g,"<br>")+"<br>":"")+"<strong>"+esc(current.type)+" 料金表</strong>"+table+selected+campFee+(current.priceNote?"<br>"+esc(current.priceNote):"");
 }
 function renderSetOptions(){
  const select=$("setCount"),previous=select.value,grade=$("grade").value;
@@ -97,7 +99,9 @@ async function init(){
  load.classList.add("hidden");ruleIntro.classList.remove("hidden");
  }catch(e){load.textContent=e.message||"講習情報を取得できませんでした。";}
 }
-$("courseType").addEventListener("change",()=>{renderCourse();validate();});\nruleAcknowledged.addEventListener("change",()=>{ruleConfirm.disabled=!ruleAcknowledged.checked;});\nruleConfirm.addEventListener("click",()=>{if(!ruleAcknowledged.checked)return;ruleIntro.classList.add("hidden");form.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});});
+$("courseType").addEventListener("change",()=>{renderCourse();validate();});
+ruleAcknowledged.addEventListener("change",()=>{ruleConfirm.disabled=!ruleAcknowledged.checked;});
+ruleConfirm.addEventListener("click",()=>{if(!ruleAcknowledged.checked)return;ruleIntro.classList.add("hidden");form.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});});
 $("grade").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();validate();});
 $("subjects").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();validate();});$("setCount").addEventListener("change",()=>{updatePriceDisplay();updateSetMode();validate();});
 form.addEventListener("input",validate);form.addEventListener("change",validate);
