@@ -512,6 +512,18 @@ const COURSE_SCHEDULE_HEADERS = ["講習種別","前半開始日","前半終了�
 function getCourseSpreadsheet_(){return SpreadsheetApp.openById(SPREADSHEET_ID);}
 
 /**
+ * 講習設定シートに合宿料金の入力欄（L列）だけを追加する。
+ * 既存の日程・料金・申請データには触れない。
+ */
+function setupCourseCampFeeColumn(){
+ const sh=getCourseSpreadsheet_().getSheetByName(COURSE_CONFIG_SHEET);
+ if(!sh)throw new Error("講習設定シートがありません。");
+ sh.getRange(COURSE_SCHEDULE_HEADER_ROW,12).setValue("合宿料金").setFontWeight("bold").setBackground("#f3f3f3");
+ sh.setColumnWidth(12,180);
+ return "講習設定シートのL列に「合宿料金」を追加しました。";
+}
+
+/**
  * 春・夏・冬それぞれに「セット回数×学年」の料金表を作成する。
  * 既存形式の場合はシートをバックアップし、日程情報のみ引き継ぐ。
  * 旧料金はセット数別料金ではないため、新表へ推測転記しない。
@@ -630,7 +642,7 @@ function getCourseConfig_(){
 }
 
 function submitCourseApplication_(data){
- const id=String(data.studentId||"").trim(),name=String(data.studentName||"").trim(),email=String(data.email||"").trim(),type=String(data.courseType||"").trim(),grade=String(data.grade||"").trim(),subjects=Array.isArray(data.subjects)?data.subjects.map(String):[],setValue=String(data.setCount??"").trim(),unlimited=setValue===COURSE_UNLIMITED_LABEL,absence=setValue==="0",sets=unlimited?0:Number(setValue),slots=Array.isArray(data.slots)?data.slots:[],camp=Array.isArray(data.campDates)?data.campDates.map(String):[],absenceReason=String(data.absenceReason||"").trim(),normalNotes=String(data.notes||"").trim(),notes=[absence?("欠席理由："+absenceReason):"",normalNotes?("連絡事項："+normalNotes):""].filter(Boolean).join("\n");
+ const id=String(data.studentId||"").trim(),name=String(data.studentName||"").trim(),email=String(data.email||"").trim(),type=String(data.courseType||"").trim(),grade=String(data.grade||"").trim(),subjects=Array.isArray(data.subjects)?data.subjects.map(String):[],setValue=String(data.setCount||"").trim(),unlimited=setValue===COURSE_UNLIMITED_LABEL,absence=setValue==="0",sets=unlimited?0:Number(setValue),slots=Array.isArray(data.slots)?data.slots:[],camp=Array.isArray(data.campDates)?data.campDates.map(String):[],absenceReason=String(data.absenceReason||"").trim(),normalNotes=String(data.notes||"").trim(),notes=[absence?("欠席理由："+absenceReason):"",normalNotes?("連絡事項："+normalNotes):""].filter(Boolean).join("\n");
  if(!/^1139\d{5}$/.test(id))throw new Error("生徒番号は1139で始まる9桁の半角数字で入力してください。");
  if(!name)throw new Error("生徒氏名を入力してください。");if(!isValidEmail_(email))throw new Error("メールアドレスの形式が正しくありません。");
  if(!["春期講習","夏期講習","冬期講習"].includes(type))throw new Error("講習種別を選択してください。");if(!COURSE_GRADE_KEYS.includes(grade))throw new Error("学年区分を選択してください。");
