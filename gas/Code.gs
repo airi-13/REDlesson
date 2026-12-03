@@ -548,10 +548,10 @@ function setupCourseSpreadsheet(){
     const oldHeader=sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getDisplayValues()[0];
     if(oldHeader[0]==="講習種別" && oldHeader[1]==="前半開始日"){
      const old=sh.getLastRow()>=2?sh.getRange(2,1,sh.getLastRow()-1,Math.max(sh.getLastColumn(),17)).getValues():[];
-     old.forEach(r=>{if(r[0])schedule.push([r[0],r[1],r[2],r[3],r[4],r[5]||"受付停止",r[6]||"",r[13]||"",r[14]||"",r[15]||"",r[16]||""]);});
+     old.forEach(r=>{if(r[0])schedule.push([r[0],r[1],r[2],r[3],r[4],r[5]||"受付停止",r[6]||"",r[13]||"",r[14]||"",r[15]||"",r[16]||"",r[17]||""]);});
     }else if(oldHeader[0]==="講習種別" && oldHeader[1]==="期間開始日"){
      const old=sh.getLastRow()>=2?sh.getRange(2,1,sh.getLastRow()-1,10).getValues():[];
-     old.forEach(r=>{if(r[0])schedule.push([r[0],r[1],r[2],"","",r[3]||"受付停止",r[4]||"",r[6]||"",r[7]||"",r[8]||"",r[9]||""]);});
+     old.forEach(r=>{if(r[0])schedule.push([r[0],r[1],r[2],"","",r[3]||"受付停止",r[4]||"",r[6]||"",r[7]||"",r[8]||"",r[9]||"",""]);});
     }else throw new Error("講習設定シートの旧形式を判別できません。バックアップ「"+backupName+"」を作成しました。元シートは変更していません。");
    }
   }
@@ -568,7 +568,7 @@ function setupCourseSpreadsheet(){
   sh.getRange(COURSE_SCHEDULE_TITLE_ROW,1).setValue("講習日程・受付設定");
   sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1,1,COURSE_SCHEDULE_HEADERS.length).setValues([COURSE_SCHEDULE_HEADERS]);
   const types=["春期講習","夏期講習","冬期講習"];
-  sh.getRange(COURSE_SCHEDULE_START_ROW,1,3,COURSE_SCHEDULE_HEADERS.length).setValues(types.map(type=>schedule.find(r=>r[0]===type)||[type,"","","","", "受付停止","","","","",""]));
+  sh.getRange(COURSE_SCHEDULE_START_ROW,1,3,COURSE_SCHEDULE_HEADERS.length).setValues(types.map(type=>schedule.find(r=>r[0]===type)||[type,"","","","", "受付停止","","","","","",""]));
   const maxRows=sh.getMaxRows();if(maxRows>33)sh.deleteRows(34,maxRows-33);
  }
  sh.getRange(1,1,sh.getMaxRows(),sh.getMaxColumns()).clearDataValidations();sh.setFrozenRows(2);
