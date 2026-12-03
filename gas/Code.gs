@@ -1898,12 +1898,14 @@ function setupCourseSpreadsheet(){
  sh.getRange(COURSE_SCHEDULE_TITLE_ROW,1,1,COURSE_SCHEDULE_HEADERS.length).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
  sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1,1,COURSE_SCHEDULE_HEADERS.length).setFontWeight("bold").setBackground("#f3f3f3");
  sh.setColumnWidths(1,COURSE_SCHEDULE_HEADERS.length,130);sh.setColumnWidth(1,150);
+ if(sh.getMaxRows()<37)sh.insertRowsAfter(sh.getMaxRows(),37-sh.getMaxRows());
  if(sh.getRange(34,1).getDisplayValue()!=="合宿料金設定"){
   sh.getRange(34,1).setValue("合宿料金設定");
   sh.getRange(35,1,1,6).setValues([["参加区分","小4以下","小5・6","中1・2","中3・高1","高2・高3"]]);
   sh.getRange(36,1,2,6).setValues([["1日参加","","","","",""],["全日参加","","","","",""]]);
  }
- sh.getRange(34,1,1,6).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
+ if(!sh.getRange(34,1,1,6).isPartOfMerge())sh.getRange(34,1,1,6).merge();
+ sh.getRange(34,1,1,6).setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
  sh.getRange(35,1,1,6).setFontWeight("bold").setBackground("#f3f3f3");
  sh.getRange(36,2,2,5).setNumberFormat("#,##0");
  let app=ss.getSheetByName(COURSE_APPLICATION_SHEET);if(!app)app=ss.insertSheet(COURSE_APPLICATION_SHEET);
