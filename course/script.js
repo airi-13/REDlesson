@@ -90,7 +90,7 @@ function validate(){
  $("slotsError").textContent=!absence&&!unlimited&&needed&&chosen<needed?"あと"+(needed-chosen)+"コマ選択してください。":"";
  const price=Number(current&&current.prices&&current.prices[setKey]&&current.prices[setKey][grade]||0);
  const priceValid=absence?true:price>0;
- const campMode=selectedCampParticipation(),q=grade==="QUREO初級"||grade==="QUREO中級",campN=selectedCampDates().length,campValid=q||!current||!current.campDates.length||campMode==="none"||campMode==="one_day"||campMode==="all_days";updateCampPrice();
+ const campMode=selectedCampParticipation(),q=grade==="QUREO初級"||grade==="QUREO中級",campN=selectedCampDates().length,campKey=campMode==="one_day"?"1日参加":campMode==="all_days"?"全日参加":"",campFee=campKey?Number((current&&current.campPrices&&current.campPrices[campKey]||{})[grade]||0):0,campValid=q||!current||!current.campDates.length||campMode==="none"||(campMode!=="invalid"&&campFee>0);updateCampPrice();
  const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&!!setKey&&priceValid&&selectedSubjects().length>0&&enoughSets&&campValid&&(absence?!!absenceReason:unlimited||needed>0&&chosen>=needed);
  $("confirmButton").disabled=!ok;
  return ok;
