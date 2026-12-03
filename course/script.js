@@ -56,7 +56,7 @@ function validate(){
  $("gradeError").textContent=grade?"":"学年区分を選択してください。";
  $("subjectsError").textContent=selectedSubjects().length?"":"受講科目を1つ以上選択してください。";
  $("slotsError").textContent=!unlimited&&needed&&chosen<needed?"あと"+(needed-chosen)+"コマ選択してください。":"";
- const setKey=$("setCount").value,price=Number(current&&current.prices&&current.prices[setKey]&&current.prices[setKey][grade]||0);
+ const price=Number(current&&current.prices&&current.prices[setKey]&&current.prices[setKey][grade]||0);
  const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&!!setKey&&price>0&&selectedSubjects().length>0&&enoughSets&&(unlimited||needed>0&&chosen>=needed);
  $("confirmButton").disabled=!ok;
  return ok;
