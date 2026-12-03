@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#E60012">
 <title>講習登録 | RED天王台教室</title>
-<link rel="stylesheet" href="../common.css?v=20261203-1">
-<link rel="stylesheet" href="./style.css?v=20261203-1">
+<link rel="stylesheet" href="../common.css?v=20261203-2">
+<link rel="stylesheet" href="./style.css?v=20261203-2">
 </head>
 <body data-site-home="../">
 <div data-site-header></div>
@@ -31,6 +31,7 @@
         <h3>受講コマ登録</h3><p class="help">講習期間中の全日程を表示します。1コマは連続する40分枠2つ（80分）です。必要コマ数以上を選択してください。</p>
         <div class="slot-legend">① 15:00～15:40　② 15:45～16:25　③ 16:30～17:10　④ 17:15～17:55　⑤ 18:00～18:40</div>
         <div id="slotDays" class="slot-days"></div><p id="slotsCount" class="info-panel">選択：0コマ</p><p id="slotsError" class="error"></p>
+        <div id="absenceReasonWrap" class="field hidden"><label for="absenceReason">欠席理由 <span class="required">必須</span></label><textarea id="absenceReason" rows="3" placeholder="欠席する理由を入力してください"></textarea><p id="absenceReasonError" class="error"></p></div>
       </div>
     </section>
     <section class="card course-block"><div class="section-heading"><h2>合宿</h2></div><p class="help">合宿時間：13:30～20:10。参加しない日だけチェックを外してください。</p><div id="campDays" class="camp-days"><p class="muted">合宿日程は設定されていません。</p></div></section>
@@ -50,5 +51,5 @@
   <footer>© RED天王台教室</footer>
 </main>
 <script src="../common.js?v=20261011-1"></script>
-<script src="./script.js?v=20261203-1"></script>
+<script src="./script.js?v=20261203-2"></script>
 </body></html>
