@@ -5,14 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#E60012">
 <title>講習登録 | RED天王台教室</title>
-<link rel="stylesheet" href="../common.css?v=20261203-2">
-<link rel="stylesheet" href="./style.css?v=20261203-2">
+<link rel="stylesheet" href="../common.css?v=20261203-3">
+<link rel="stylesheet" href="./style.css?v=20261203-3">
 </head>
 <body data-site-home="../">
 <div data-site-header></div>
 <main class="page">
   <div class="page-title"><h1>講習登録</h1></div>
   <div id="loadMessage" class="card">講習情報を読み込んでいます。</div>
+  <section id="ruleIntro" class="card intro-card hidden">
+    <div class="course-overview">
+      <h2>講習登録のご案内</h2>
+      <p>お申し込みの前に、講習の内容と注意事項を必ずご確認ください。</p>
+      <h3>講習について</h3>
+      <ul>
+        <li>講習種別・実施期間・料金は、申請フォーム内に表示される内容をご確認ください。</li>
+        <li>受講する科目をすべて選択し、選択科目数以上のセット数をお申し込みください。</li>
+        <li>春期・冬期講習は1セット4コマ、夏期講習は1セット5コマです。</li>
+        <li>必要コマ数は「セット数×1セットの授業回数」で計算します。</li>
+        <li>1コマは連続する40分枠2つ（80分）です。</li>
+        <li>0セットを選択する場合は欠席登録となり、欠席理由の入力が必要です。</li>
+      </ul>
+      <h3>合宿について</h3>
+      <ul>
+        <li>合宿の日程・参加可否・料金は申請フォーム内でご確認ください。</li>
+        <li>参加しない日は、合宿参加日のチェックを外してください。</li>
+      </ul>
+      <h3>申請・料金について</h3>
+      <ul>
+        <li>申請内容を送信する前に、入力内容を確認する画面が表示されます。</li>
+        <li>講習料金・合宿料金は、教室が設定した金額をご確認ください。</li>
+        <li>申請後、入力いただいたメールアドレスに受付確認メールを送信します。</li>
+      </ul>
+    </div>
+    <div class="rule-confirm">
+      <label class="rule-check"><input id="ruleAcknowledged" type="checkbox"><span>講習内容・注意事項を確認しました</span></label>
+      <button id="ruleConfirm" class="primary-button" type="button" disabled>申請フォームへ進む</button>
+    </div>
+  </section>
   <form id="courseForm" class="hidden" novalidate>
     <div data-common-block="student-info"></div>
     <section class="card course-block">
@@ -51,5 +81,5 @@
   <footer>© RED天王台教室</footer>
 </main>
 <script src="../common.js?v=20261011-1"></script>
-<script src="./script.js?v=20261203-2"></script>
+<script src="./script.js?v=20261203-3"></script>
 </body></html>
