@@ -1898,12 +1898,20 @@ function setupCourseSpreadsheet(){
  sh.getRange(COURSE_SCHEDULE_TITLE_ROW,1,1,COURSE_SCHEDULE_HEADERS.length).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
  sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1,1,COURSE_SCHEDULE_HEADERS.length).setFontWeight("bold").setBackground("#f3f3f3");
  sh.setColumnWidths(1,COURSE_SCHEDULE_HEADERS.length,130);sh.setColumnWidth(1,150);
+ if(sh.getRange(34,1).getDisplayValue()!=="合宿料金設定"){
+  sh.getRange(34,1).setValue("合宿料金設定");
+  sh.getRange(35,1,1,6).setValues([["参加区分","小4以下","小5・6","中1・2","中3・高1","高2・高3"]]);
+  sh.getRange(36,1,2,6).setValues([["1日参加","","","","",""],["全日参加","","","","",""]]);
+ }
+ sh.getRange(34,1,1,6).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
+ sh.getRange(35,1,1,6).setFontWeight("bold").setBackground("#f3f3f3");
+ sh.getRange(36,2,2,5).setNumberFormat("#,##0");
  let app=ss.getSheetByName(COURSE_APPLICATION_SHEET);if(!app)app=ss.insertSheet(COURSE_APPLICATION_SHEET);
- const heads=["状態","受付日時","講習種別","生徒番号","生徒氏名","メールアドレス","学年区分","受講科目","セット数","必要コマ数","登録コマ詳細","合宿参加日","料金","連絡事項"];
+ const heads=["状態","受付日時","講習種別","生徒番号","生徒氏名","メールアドレス","学年区分","受講科目","セット数","必要コマ数","登録コマ詳細","合宿参加区分・日","講習料金","合宿料金","合計料金","連絡事項"];
  if(!app.getLastRow())app.getRange(1,1,1,heads.length).setValues([heads]);
  else{
   const ah=app.getRange(1,1,1,Math.max(app.getLastColumn(),1)).getDisplayValues()[0];
-  if(ah[0]==="状態"&&ah[6]==="受講科目"&&ah[11]==="連絡事項"){app.insertColumnAfter(6);app.insertColumnBefore(13);app.getRange(1,1,1,heads.length).setValues([heads]);}
+  if(ah.length===14&&ah[0]==="状態"&&ah[12]==="料金"&&ah[13]==="連絡事項"){app.insertColumnAfter(13);app.insertColumnAfter(13);app.getRange(1,1,1,heads.length).setValues([heads]);}
   else if(ah.slice(0,heads.length).join("|")!==heads.join("|"))throw new Error("講習申請一覧シートの見出しが想定と異なります。データ保護のため初期設定を中止しました。");
  }
  app.setFrozenRows(1);app.getRange("A2:A").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["未確認","処理済","要確認"],true).setAllowInvalid(false).build());app.setColumnWidths(1,heads.length,140);
@@ -1926,6 +1934,7 @@ function getCourseConfig_(){
   values.forEach(row=>{const key=String(row[0]||"").trim();if(!key)return;const gradePrices={};COURSE_GRADE_KEYS.forEach((grade,i)=>gradePrices[grade]=Number(row[i+1])||0);bySet[key]=gradePrices;});
   pricesByType[season.type]=bySet;
  });
+ const campPrices={};sh.getRange(36,1,2,6).getValues().forEach(row=>{const k=String(row[0]||"").trim();if(k){campPrices[k]={};COURSE_GRADE_KEYS.slice(0,5).forEach((grade,i)=>campPrices[k][grade]=Number(row[i+1])||0);}});
  const rows=sh.getRange(COURSE_SCHEDULE_START_ROW,1,3,COURSE_SCHEDULE_HEADERS.length).getValues(),courses=[];
  rows.forEach(r=>{
   const type=String(r[0]||"").trim();if(!type||String(r[5]||"").trim()!=="受付中")return;
@@ -1936,13 +1945,13 @@ function getCourseConfig_(){
   const prices=pricesByType[type]||{};
   const availableSetCounts=Object.keys(prices).filter(key=>Object.values(prices[key]).some(price=>price>0)).sort((x,y)=>{if(x==="通い放題")return 1;if(y==="通い放題")return -1;return Number(x)-Number(y);});
   const season=COURSE_SEASON_CONFIG.find(x=>x.type===type);
-  courses.push({type,ranges,dates:ranges.flatMap(x=>x.dates),priceText:String(r[6]||""),prices,availableSetCounts,lessonsPerSet:season.lessonsPerSet,priceNote:String(r[7]||""),campDates:[r[8],r[9],r[10]].map(calendarDateKey_).filter(Boolean),campPriceText:String(r[11]||"")});
+  courses.push({type,ranges,dates:ranges.flatMap(x=>x.dates),priceText:String(r[6]||""),prices,availableSetCounts,lessonsPerSet:season.lessonsPerSet,priceNote:String(r[7]||""),campDates:[r[8],r[9],r[10]].map(calendarDateKey_).filter(Boolean),campPrices});
  });
  return{success:true,configured:true,courses};
 }
 
 function submitCourseApplication_(data){
- const id=String(data.studentId||"").trim(),name=String(data.studentName||"").trim(),email=String(data.email||"").trim(),type=String(data.courseType||"").trim(),grade=String(data.grade||"").trim(),subjects=Array.isArray(data.subjects)?data.subjects.map(String):[],setValue=String(data.setCount||"").trim(),unlimited=setValue===COURSE_UNLIMITED_LABEL,absence=setValue==="0",sets=unlimited?0:Number(setValue),slots=Array.isArray(data.slots)?data.slots:[],camp=Array.isArray(data.campDates)?data.campDates.map(String):[],absenceReason=String(data.absenceReason||"").trim(),normalNotes=String(data.notes||"").trim(),notes=[absence?("欠席理由："+absenceReason):"",normalNotes?("連絡事項："+normalNotes):""].filter(Boolean).join("\n");
+ const id=String(data.studentId||"").trim(),name=String(data.studentName||"").trim(),email=String(data.email||"").trim(),type=String(data.courseType||"").trim(),grade=String(data.grade||"").trim(),subjects=Array.isArray(data.subjects)?data.subjects.map(String):[],setValue=String(data.setCount||"").trim(),unlimited=setValue===COURSE_UNLIMITED_LABEL,absence=setValue==="0",sets=unlimited?0:Number(setValue),slots=Array.isArray(data.slots)?data.slots:[],camp=Array.isArray(data.campDates)?data.campDates.map(String):[],campParticipation=String(data.campParticipation||"none"),absenceReason=String(data.absenceReason||"").trim(),normalNotes=String(data.notes||"").trim(),notes=[absence?("欠席理由："+absenceReason):"",normalNotes?("連絡事項："+normalNotes):""].filter(Boolean).join("\n");
  if(!/^1139\d{5}$/.test(id))throw new Error("生徒番号は1139で始まる9桁の半角数字で入力してください。");
  if(!name)throw new Error("生徒氏名を入力してください。");if(!isValidEmail_(email))throw new Error("メールアドレスの形式が正しくありません。");
  if(!["春期講習","夏期講習","冬期講習"].includes(type))throw new Error("講習種別を選択してください。");if(!COURSE_GRADE_KEYS.includes(grade))throw new Error("学年区分を選択してください。");
@@ -1956,13 +1965,23 @@ function submitCourseApplication_(data){
  const min=unlimited||absence?0:sets*season.lessonsPerSet,pairs=["①②","②③","③④","④⑤"],seen=new Set(),norm=[];
  slots.forEach(x=>{const date=String(x.date||""),pair=String(x.pair||"");if(!conf.dates.includes(date)||!pairs.includes(pair))throw new Error("選択した講習日程・コマを確認してください。");if(seen.has(date+"|"+pair))throw new Error("同じコマが重複しています。");seen.add(date+"|"+pair);const occupied=pair.split("").map(n=>date+"|"+n);if(occupied.some(k=>norm.some(y=>y.occupied.includes(k))))throw new Error("同じ時間帯を重複して選択できません。");norm.push({date,pair,occupied});});
  if(!absence&&norm.length<min)throw new Error("必要コマ数が不足しています。セット数×1セットの授業回数（"+season.lessonsPerSet+"回）の"+min+"コマ以上を登録してください。");
- if(conf.campDates.length&&camp.some(x=>!conf.campDates.includes(x)))throw new Error("合宿参加日の選択内容を確認してください。");
+ const isQureo=grade==="QUREO初級"||grade==="QUREO中級";
+ if(!["none","one_day","all_days"].includes(campParticipation))throw new Error("合宿参加区分を確認してください。");
+ if(isQureo&&(campParticipation!=="none"||camp.length))throw new Error("QUREOは合宿対象外です。");
+ if(!conf.campDates.length&&(campParticipation!=="none"||camp.length))throw new Error("合宿日程が設定されていません。");
+ if(camp.some(x=>!conf.campDates.includes(x)))throw new Error("合宿参加日の選択内容を確認してください。");
+ if(campParticipation==="none"&&camp.length)throw new Error("合宿不参加の場合、参加日は選択できません。");
+ if(campParticipation==="one_day"&&camp.length!==1)throw new Error("1日参加は参加日を1日だけ選択してください。");
+ if(campParticipation==="all_days"&&(camp.length!==conf.campDates.length||conf.campDates.some(x=>!camp.includes(x))))throw new Error("全日参加は設定された全日程を選択してください。");
  const total=absence?0:Number((conf.prices[setValue]||{})[grade]||0);if(!absence&&!total)throw new Error("選択した学年・セット回数の料金が設定されていません。");
+ const campFee=isQureo||campParticipation==="none"?0:Number((conf.campPrices[campParticipation==="one_day"?"1日参加":"全日参加"]||{})[grade]||0);
+ if(campParticipation!=="none"&&!campFee)throw new Error("選択した学年・合宿参加区分の料金が設定されていません。");
+ const grandTotal=total+campFee;
  const sh=getCourseSpreadsheet_().getSheetByName(COURSE_APPLICATION_SHEET);if(!sh)throw new Error("講習申請一覧シートがありません。");
- const slotText=absence?"欠席登録（コマ登録なし）":norm.map(x=>x.date+" "+x.pair).join("、")||"登録なし",campText=conf.campDates.length?conf.campDates.map(x=>camp.includes(x)?x+" 参加":x+" 不参加").join("、"):"設定なし",rangeText=conf.ranges.map(x=>x.label+"："+x.startDate+"～"+x.endDate).join("／");
+ const slotText=absence?"欠席登録（コマ登録なし）":norm.map(x=>x.date+" "+x.pair).join("、")||"登録なし",campText=!conf.campDates.length?"設定なし":campParticipation==="none"?"不参加":(campParticipation==="one_day"?"1日参加":"全日参加")+"："+camp.join("、"),rangeText=conf.ranges.map(x=>x.label+"："+x.startDate+"～"+x.endDate).join("／");
  const setLabel=unlimited?COURSE_UNLIMITED_LABEL:absence?"0セット（欠席）":sets+"セット",minLabel=unlimited?"指定なし（希望コマ数を登録）":absence?"欠席登録":String(min);
- sh.appendRow(["未確認",new Date(),type,id,name,email,grade,subjects.join("、"),setLabel,minLabel,slotText,campText,total,notes]);
- const body="講習登録を受け付けました。\n\n講習："+type+"\n日程："+rangeText+"\n生徒番号："+id+"\n氏名："+name+"\n学年区分："+grade+"\n受講科目："+subjects.join("、")+"\nセット数："+setLabel+"\n必要コマ数："+minLabel+"\n登録コマ："+slotText+"\n講習料金："+total.toLocaleString("ja-JP")+"円\n合宿参加："+campText+"\n合宿料金："+(conf.campPriceText||"教室で設定中")+"\n連絡事項："+(notes||"なし")+"\n\n自立学習RED 天王台教室";
+ sh.appendRow(["未確認",new Date(),type,id,name,email,grade,subjects.join("、"),setLabel,minLabel,slotText,campText,total,campFee,grandTotal,notes]);
+ const body="講習登録を受け付けました。\n\n講習："+type+"\n日程："+rangeText+"\n生徒番号："+id+"\n氏名："+name+"\n学年区分："+grade+"\n受講科目："+subjects.join("、")+"\nセット数："+setLabel+"\n必要コマ数："+minLabel+"\n登録コマ："+slotText+"\n講習料金："+total.toLocaleString("ja-JP")+"円\n合宿参加："+campText+"\n合宿料金："+campFee.toLocaleString("ja-JP")+"円\n合計料金："+grandTotal.toLocaleString("ja-JP")+"円\n連絡事項："+(notes||"なし")+"\n\n自立学習RED 天王台教室";
  let mail=true;try{sendRedEmail_({to:email,subject:"【自立学習RED】講習登録完了_"+id,body});}catch(e){mail=false;}try{sendRedEmail_({to:ADMIN_EMAIL,subject:"【講習登録】"+name+"_"+id,body:body+"\n確認メール送付先："+email});}catch(e){mail=false;}
  return{success:true,mailSuccess:mail,message:"講習登録を受け付けました。"};
 }
