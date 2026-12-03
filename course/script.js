@@ -16,7 +16,7 @@ function updatePriceDisplay(){
  const keys=["0",...Object.keys(current.prices||{}).filter(x=>x!=="0").sort((x,y)=>{if(x==="通い放題")return 1;if(y==="通い放題")return -1;return Number(x)-Number(y);})];
  const tableRows=keys.map(key=>{const row=current.prices[key]||{};const label=key==="通い放題"?"通い放題":key+"セット";return "<tr><th>"+label+"</th>"+grades.map(g=>"<td>"+(key==="0"?"0円":Number(row[g]||0)?Number(row[g]).toLocaleString("ja-JP")+"円":"－")+"</td>").join("")+"</tr>";}).join("");
  const table="<div class='table-wrap'><table class='course-price-table'><thead><tr><th>セット回数</th>"+grades.map(g=>"<th>"+esc(g)+"</th>").join("")+"</tr></thead><tbody>"+tableRows+"</tbody></table></div>";
- const selected=grade&&setKey?(price?"<br><br><strong>"+esc(grade)+"・"+(setKey==="通い放題"?"通い放題":setKey+"セット")+"："+price.toLocaleString("ja-JP")+"円</strong>":"<br><br>この学年・セット回数の料金は未設定です。"):"<br><br>学年区分とセット回数を選択すると該当料金が表示されます。";
+ const selected=grade&&setKey?(setKey==="0"?"<br><br><strong>"+esc(grade)+"・0セット（欠席登録）：0円</strong>":price?"<br><br><strong>"+esc(grade)+"・"+(setKey==="通い放題"?"通い放題":setKey+"セット")+"："+price.toLocaleString("ja-JP")+"円</strong>":"<br><br>この学年・セット回数の料金は未設定です。"):"<br><br>学年区分とセット回数を選択すると該当料金が表示されます。";
  const campFee=current.campPriceText?"<div class='camp-fee'><strong>合宿料金：</strong>"+esc(current.campPriceText)+"</div>":"<div class='camp-fee'><strong>合宿料金：</strong>教室で設定中</div>";
  $("priceDisplay").innerHTML=(current.priceText?esc(current.priceText).replace(/\n/g,"<br>")+"<br>":"")+"<strong>"+esc(current.type)+" 料金表</strong>"+table+selected+campFee+(current.priceNote?"<br>"+esc(current.priceNote):"");
 }
