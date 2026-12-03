@@ -2,7 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const form=$("courseForm"), load=$("loadMessage");
-let courses=[], current=null;
+let courses=[], current=null;\nconst ruleIntro=$("ruleIntro"), ruleAcknowledged=$("ruleAcknowledged"), ruleConfirm=$("ruleConfirm");
 const pairs=[{id:"①②",label:"①＋②",time:"15:00～16:25",slots:["①","②"]},{id:"②③",label:"②＋③",time:"15:45～17:10",slots:["②","③"]},{id:"③④",label:"③＋④",time:"16:30～17:55",slots:["③","④"]},{id:"④⑤",label:"④＋⑤",time:"17:15～18:40",slots:["④","⑤"]}];
 const week=["日","月","火","水","木","金","土"];
 const grades=["小4以下","小5・6","中1・2","中3・高1","高2・3","QUREO初級","QUREO中級"];
@@ -94,10 +94,10 @@ async function init(){
  courses=r.courses||[];
  if(!courses.length){load.textContent=r.configured?"現在、受付中の講習はありません。":"講習設定がまだ完了していません。教室へお問い合わせください。";return;}
  $("courseType").innerHTML='<option value="">選択してください</option>'+courses.map(c=>'<option value="'+esc(c.type)+'">'+esc(c.type)+'</option>').join("");
- load.classList.add("hidden");form.classList.remove("hidden");
+ load.classList.add("hidden");ruleIntro.classList.remove("hidden");
  }catch(e){load.textContent=e.message||"講習情報を取得できませんでした。";}
 }
-$("courseType").addEventListener("change",()=>{renderCourse();validate();});
+$("courseType").addEventListener("change",()=>{renderCourse();validate();});\nruleAcknowledged.addEventListener("change",()=>{ruleConfirm.disabled=!ruleAcknowledged.checked;});\nruleConfirm.addEventListener("click",()=>{if(!ruleAcknowledged.checked)return;ruleIntro.classList.add("hidden");form.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});});
 $("grade").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();validate();});
 $("subjects").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();validate();});$("setCount").addEventListener("change",()=>{updatePriceDisplay();updateSetMode();validate();});
 form.addEventListener("input",validate);form.addEventListener("change",validate);
