@@ -6,7 +6,7 @@ let courses=[], current=null;
 const ruleIntro=$("ruleIntro"), ruleAcknowledged=$("ruleAcknowledged"), ruleConfirm=$("ruleConfirm");
 const timeSlots=[{id:"①",time:"15:00～15:40"},{id:"②",time:"15:45～16:25"},{id:"③",time:"16:30～17:10"},{id:"④",time:"17:15～17:55"},{id:"⑤",time:"18:00～18:40"}];
 const week=["日","月","火","水","木","金","土"];
-const grades=["小4以下","小5・6","中1・2","中3・高1","高2・3","QUREO初級","QUREO中級"];
+const grades=["小4以下","小5・6","中1・2","中3・高1","高2・高3","QUREO初級","QUREO中級"];
 const fmt=s=>{const d=new Date(s+"T00:00:00");return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+week[d.getDay()]+"）";};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function jsonp(url){return new Promise((resolve,reject)=>{const cb="courseConfig_"+Date.now();const script=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("講習情報を取得できませんでした。"));},12000);function cleanup(){clearTimeout(timer);script.remove();delete window[cb];}window[cb]=v=>{cleanup();resolve(v);};script.onerror=()=>{cleanup();reject(new Error("講習情報を取得できませんでした。"));};script.src=url+"&callback="+cb+"&_="+Date.now();document.head.appendChild(script);});}
@@ -95,7 +95,7 @@ function updateCampPrice(){
  const grade=$("grade").value,q=grade==="QUREO初級"||grade==="QUREO中級",count=selectedCampDates().length,total=current.campDates.length,mode=selectedCampParticipation();
  const key=mode==="one_day"?"1日参加":mode==="all_days"?"全日参加":"";
  const amount=key?Number((current.campPrices&&current.campPrices[key]||{})[grade]||0):0;
- $("campPriceDisplay").textContent=q?"QUREOは合宿対象外です。":!count?"合宿不参加：0円":mode==="invalid"?"参加日が一部のみ選択されています。1日参加（1日だけ）または全日参加（すべて）を選択してください。":key+"："+(amount?amount.toLocaleString("ja-JP")+"円":"料金未設定");
+ $("campPriceDisplay").textContent=q?"QUREOは合宿対象外です。":!count?"合宿不参加":mode==="invalid"?"参加日が一部のみ選択されています。1日参加（1日だけ）または全日参加（すべて）を選択してください。":key+"："+(amount?amount.toLocaleString("ja-JP")+"円":"料金未設定");
 }
 function required(){const key=$("setCount").value;if(key==="通い放題"||key==="0")return 0;return Number(key||0)*Number(current&&current.lessonsPerSet||0);}
 function validate(){
