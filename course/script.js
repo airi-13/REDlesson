@@ -10,6 +10,7 @@ const grades=["小4以下","小5・6","中1・2","中3・高1","高2・高3"];
 const fmt=s=>{const d=new Date(s+"T00:00:00");return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+week[d.getDay()]+"）";};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function jsonp(url){return new Promise((resolve,reject)=>{const cb="courseConfig_"+Date.now();const script=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("講習情報を取得できませんでした。"));},12000);function cleanup(){clearTimeout(timer);script.remove();delete window[cb];}window[cb]=v=>{cleanup();resolve(v);};script.onerror=()=>{cleanup();reject(new Error("講習情報を取得できませんでした。"));};script.src=url+"&callback="+cb+"&_="+Date.now();document.head.appendChild(script);});}
+function priceGradeKey(){return $("grade").value;}
 function normalSubjects(){return selectedSubjects().filter(x=>!x.startsWith("QUREO"));}
 function qureoSubject(){return selectedSubjects().find(x=>x==="QUREO初級"||x==="QUREO中級")||"";}
 function hasQureoSubject(){return !!qureoSubject();}
