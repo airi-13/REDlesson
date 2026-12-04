@@ -1888,6 +1888,8 @@ function setupCourseSpreadsheet(){
 
  // 現行形式ではない場合のみ、既存設定をバックアップしたうえで新レイアウトへ移行する。
  sh.getDataRange().breakApart();
+ // clear() does not remove data-validation rules; remove old season dropdown rules before writing labels.
+ sh.getRange(1,1,sh.getMaxRows(),sh.getMaxColumns()).clearDataValidations();
  sh.clear();
  COURSE_SEASON_CONFIG.forEach(season=>{
   const b=season.baseRow,old=saved[season.type]||{};
