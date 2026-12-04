@@ -78,8 +78,6 @@ function renderCourse(){
  $("campDays").innerHTML=current.campDates.length?current.campDates.map((date,i)=>"<label class='camp-choice'><input type='checkbox' checked value='"+date+"'><span><strong>"+(i+1)+"日目</strong>　"+fmt(date)+"　13:30～20:10</span></label>").join(""):"<p class='muted'>この講習の合宿日程は設定されていません。</p>";
  updateCampSelection();
  $("slotDays").querySelectorAll("input").forEach(x=>x.addEventListener("change",()=>{
-  const needed=required(),limit=$("setCount").value==="通い放題"?Infinity:needed*2;
-  if(x.checked&&selectedSlotInputs().length>limit){x.checked=false;}
   validate();
  }));
 }
@@ -109,7 +107,6 @@ function validate(){
  const subjectCount=selectedSubjects().length;
  const enoughSets=absence||unlimited||(!!setKey&&Number(setKey)>=subjectCount);
  const absenceReason=$("absenceReason").value.trim();
- $("minimumCount").textContent=absence?"0セット：講習コマの登録は不要です。欠席理由を入力してください。":unlimited?"通い放題：最低必要コマ数の指定はありません。希望する授業コマを登録してください。":needed?"最低必要コマ数："+needed+"コマ（"+setKey+"セット×"+current.lessonsPerSet+"回）":"受講科目数以上のセット数を選択すると必要コマ数が表示されます。";
  $("setCountError").textContent=setKey&&!enoughSets?"選択科目数（"+selectedSubjects().length+"科目）以上のセット数を選択してください。":"";
  $("slotsCount").textContent=absence?"欠席登録のためコマ選択は不要です。":unlimited?"選択："+rawChosen+"枠（"+chosen+"コマ分・通い放題）":"選択："+rawChosen+"枠（"+chosen+"コマ分）／必要："+needed+"コマ";
  $("studentIdError").textContent=id&&/^1139\d{5}$/.test(id)?"": "生徒番号は1139で始まる9桁の半角数字で入力してください。";
@@ -119,11 +116,11 @@ function validate(){
  $("gradeError").textContent=grade?"":"学年区分を選択してください。";
  $("subjectsError").textContent=!absence&&setKey&&selectedSubjects().length===0?"受講する科目を1つ以上選択してください。":"";
  $("absenceReasonError").textContent=absence&&!absenceReason?"欠席理由を入力してください。":"";
- $("slotsError").textContent=absence?"":!slotPairsValid?"1コマは連続する2枠を選択してください。":!unlimited&&needed&&chosen<needed?"あと"+(needed-chosen)+"コマ分（"+((needed-chosen)*2-rawChosen%2)+"枠）選択してください。":"";
+ $("slotsError").textContent=absence?"":!slotPairsValid?"1コマは連続する2枠を選択してください。":!unlimited&&needed&&chosen>needed?"選択コマ数がセット数に応じた必要コマ数を超えています。セット数を増やしてください。":!unlimited&&needed&&chosen<needed?"あと"+(needed-chosen)+"コマ分（"+((needed-chosen)*2-rawChosen%2)+"枠）選択してください。":"";
  const price=Number(current&&current.prices&&current.prices[setKey]&&current.prices[setKey][grade]||0);
  const priceValid=absence?true:price>0;
  const campMode=selectedCampParticipation(),q=grade==="QUREO初級"||grade==="QUREO中級",campN=selectedCampDates().length,campKey=campMode==="one_day"?"1日参加":campMode==="all_days"?"全日参加":"",campFee=campKey?Number((current&&current.campPrices&&current.campPrices[campKey]||{})[grade]||0):0,campValid=q||!current||!current.campDates.length||campMode==="none"||(campMode!=="invalid"&&campFee>0);updateCampPrice();
- const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&!!setKey&&priceValid&&(absence||selectedSubjects().length>0)&&enoughSets&&campValid&&(absence?!!absenceReason:slotPairsValid&&(unlimited||needed>0&&chosen>=needed));
+ const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&!!setKey&&priceValid&&(absence||selectedSubjects().length>0)&&enoughSets&&campValid&&(absence?!!absenceReason:slotPairsValid&&(unlimited||needed>0&&chosen>=needed&&chosen<=needed));
  $("confirmButton").disabled=!ok;
  return ok;
 }
