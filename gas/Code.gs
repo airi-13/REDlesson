@@ -1796,121 +1796,160 @@ function submitMeetingApplication_(data) {
 ===================================================== */
 const COURSE_CONFIG_SHEET = "講習設定";
 const COURSE_APPLICATION_SHEET = "講習申請一覧";
-const COURSE_GRADE_KEYS = ["小4以下","小5・6","中1・2","中3・高1","高2・3","QUREO初級","QUREO中級"];
-const COURSE_SEASON_CONFIG = [
-  {type:"春期講習", title:"春期講習 料金設定", titleRow:1, headerRow:2, priceStart:3, numericSets:5, lessonsPerSet:4},
-  {type:"夏期講習", title:"夏期講習 料金設定", titleRow:10, headerRow:11, priceStart:12, numericSets:6, lessonsPerSet:5},
-  {type:"冬期講習", title:"冬期講習 料金設定", titleRow:20, headerRow:21, priceStart:22, numericSets:5, lessonsPerSet:4}
-];
-const COURSE_SET_COUNT = 6;
-const COURSE_SCHEDULE_TITLE_ROW = 29;
-const COURSE_SCHEDULE_HEADER_ROW = 30;
-const COURSE_SCHEDULE_START_ROW = 31;
+const COURSE_GRADE_KEYS = ["小4以下","小5・6","中1・2","中3・高1","高2・高3","QUREO初級","QUREO中級"];
 const COURSE_UNLIMITED_LABEL = "通い放題";
-const COURSE_SCHEDULE_HEADERS = ["講習種別","前半開始日","前半終了日","後半開始日","後半終了日","受付状態","料金案内","料金補足","合宿1日目","合宿2日目","合宿3日目","合宿料金"];
+const COURSE_SEASON_CONFIG = [
+  {type:"春期講習",title:"春期講習 設定",baseRow:1,priceStart:6,numericSets:5,lessonsPerSet:4},
+  {type:"夏期講習",title:"夏期講習 設定",baseRow:19,priceStart:24,numericSets:6,lessonsPerSet:5},
+  {type:"冬期講習",title:"冬期講習 設定",baseRow:37,priceStart:42,numericSets:5,lessonsPerSet:4}
+];
+const COURSE_LAYOUT_VERSION = "講習設定_v2";
 
 function getCourseSpreadsheet_(){return SpreadsheetApp.openById(SPREADSHEET_ID);}
 
 /**
- * 講習設定シートに合宿料金の入力欄（L列）だけを追加する。
- * 既存の日程・料金・申請データには触れない。
- */
-function setupCourseCampFeeColumn(){
- const sh=getCourseSpreadsheet_().getSheetByName(COURSE_CONFIG_SHEET);
- if(!sh)throw new Error("講習設定シートがありません。");
- sh.getRange(COURSE_SCHEDULE_HEADER_ROW,12).setValue("合宿料金").setFontWeight("bold").setBackground("#f3f3f3");
- sh.setColumnWidth(12,180);
- return "講習設定シートのL列に「合宿料金」を追加しました。";
-}
-
-/**
- * 春・夏・冬それぞれに「セット回数×学年」の料金表を作成する。
- * 既存形式の場合はシートをバックアップし、日程情報のみ引き継ぐ。
- * 旧料金はセット数別料金ではないため、新表へ推測転記しない。
+ * 春・夏・冬をそれぞれ独立した設定ブロックとして作成する。
+ * 既存設定は移行前にバックアップし、料金・日程・合宿料金を引き継ぐ。
  */
 function setupCourseSpreadsheet(){
  const ss=getCourseSpreadsheet_();
  let sh=ss.getSheetByName(COURSE_CONFIG_SHEET);
  if(!sh)sh=ss.insertSheet(COURSE_CONFIG_SHEET);
- const isCurrentCompact=sh.getRange(1,1).getDisplayValue()==="春期講習 料金設定" && sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1).getDisplayValue()==="講習種別";
- const currentPriceHeaders=sh.getRange(2,1,1,8).getDisplayValues()[0];
- const hasQureoColumns=currentPriceHeaders[6]==="QUREO初級"&&currentPriceHeaders[7]==="QUREO中級";
- const isNewCompact=sh.getRange(1,1).getDisplayValue()==="春期講習 料金設定" && sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1).getDisplayValue()==="講習種別" && hasQureoColumns;
- if(isCurrentCompact && !hasQureoColumns){
-  // 既存の料金表にQUREO列だけを追加する。既存料金・日程・合宿設定には触れない。
+
+ const saved={};
+ let needsBackup=sh.getLastRow()>0;
+ const isV2=sh.getRange(1,1).getDisplayValue()==="春期講習 設定" &&
+            sh.getRange(19,1).getDisplayValue()==="夏期講習 設定" &&
+            sh.getRange(37,1).getDisplayValue()==="冬期講習 設定";
+
+ if(isV2){
   COURSE_SEASON_CONFIG.forEach(season=>{
-   sh.getRange(season.headerRow,7,1,2).setValues([["QUREO初級","QUREO中級"]]);
-   sh.getRange(season.headerRow,7,1,2).setFontWeight("bold").setBackground("#f3f3f3");
-   sh.getRange(season.priceStart,7,season.numericSets+1,2).setNumberFormat("#,##0");
+   const b=season.baseRow;
+   saved[season.type]={
+    status:sh.getRange(b+1,2).getValue()||"受付停止",
+    dates:sh.getRange(b+1,4,1,7).getValues()[0],
+    campDates:sh.getRange(b+2,2,1,3).getValues()[0],
+    prices:sh.getRange(season.priceStart,1,season.numericSets+1,8).getValues(),
+    campPrices:sh.getRange(b+15,1,2,6).getValues()
+   };
   });
- }else if(!isNewCompact){
-  const hasData=sh.getLastRow()>0;
-  let schedule=[],savedPrices={};
-  if(hasData){
-   const backupBase="講習設定_移行前バックアップ";let backupName=backupBase,n=2;
-   while(ss.getSheetByName(backupName))backupName=backupBase+"_"+(n++);
-   sh.copyTo(ss).setName(backupName);
-   if(isCurrentCompact){
-    [3,12,21].forEach((start,index)=>{savedPrices[COURSE_SEASON_CONFIG[index].type]=sh.getRange(start,1,COURSE_SEASON_CONFIG[index].numericSets+1,6).getValues();});
-    schedule=sh.getRange(30,1,3,COURSE_SCHEDULE_HEADERS.length).getValues();
-   }else if(sh.getRange(1,1).getDisplayValue()==="春期講習 料金設定" && sh.getRange(71,1).getDisplayValue()==="講習種別"){
-    [3,26,49].forEach((start,index)=>{savedPrices[COURSE_SEASON_CONFIG[index].type]=sh.getRange(start,1,6,6).getValues();});
-    schedule=sh.getRange(72,1,3,COURSE_SCHEDULE_HEADERS.length).getValues();
+  needsBackup=false;
+ }else if(sh.getLastRow()>0){
+  const currentTitle=sh.getRange(1,1).getDisplayValue();
+  const header30=sh.getRange(30,1).getDisplayValue();
+  if(currentTitle==="春期講習 料金設定" && header30==="講習種別"){
+   COURSE_SEASON_CONFIG.forEach(season=>{
+    saved[season.type]={prices:sh.getRange(season.priceStart,1,season.numericSets+1,8).getValues()};
+   });
+   const rows=sh.getRange(31,1,3,12).getValues();
+   rows.forEach(r=>{
+    const item=saved[r[0]]||(saved[r[0]]={});
+    item.status=r[5]||"受付停止";
+    item.dates=[r[1],r[2],r[3],r[4]];
+    item.campDates=[r[8],r[9],r[10]];
+   });
+   const sharedCamp=sh.getRange(36,1,2,6).getValues();
+   COURSE_SEASON_CONFIG.forEach(season=>{
+    saved[season.type]=saved[season.type]||{};
+    saved[season.type].campPrices=sharedCamp;
+   });
+  }else if(currentTitle==="春期講習 料金設定" && sh.getRange(71,1).getDisplayValue()==="講習種別"){
+   [3,26,49].forEach((row,index)=>{
+    const season=COURSE_SEASON_CONFIG[index];
+    saved[season.type]={prices:sh.getRange(row,1,season.numericSets+1,6).getValues()};
+   });
+   const rows=sh.getRange(72,1,3,12).getValues();
+   rows.forEach(r=>{
+    const item=saved[r[0]]||(saved[r[0]]={});
+    item.status=r[5]||"受付停止";
+    item.dates=[r[1],r[2],r[3],r[4]];
+    item.campDates=[r[8],r[9],r[10]];
+   });
+  }else{
+   const oldHeader=sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getDisplayValues()[0];
+   if(oldHeader[0]==="講習種別" && oldHeader[1]==="前半開始日"){
+    const old=sh.getRange(2,1,Math.max(sh.getLastRow()-1,0),Math.max(sh.getLastColumn(),18)).getValues();
+    old.forEach(r=>{
+     if(!r[0])return;
+     saved[r[0]]={status:r[5]||"受付停止",dates:[r[1],r[2],r[3],r[4]],campDates:[r[14],r[15],r[16]]};
+    });
+   }else if(oldHeader[0]==="講習種別" && oldHeader[1]==="期間開始日"){
+    const old=sh.getRange(2,1,Math.max(sh.getLastRow()-1,0),10).getValues();
+    old.forEach(r=>{
+     if(!r[0])return;
+     saved[r[0]]={status:r[3]||"受付停止",dates:[r[1],r[2],"",""],campDates:[r[7],r[8],r[9]]};
+    });
    }else{
-    const oldHeader=sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getDisplayValues()[0];
-    if(oldHeader[0]==="講習種別" && oldHeader[1]==="前半開始日"){
-     const old=sh.getLastRow()>=2?sh.getRange(2,1,sh.getLastRow()-1,Math.max(sh.getLastColumn(),17)).getValues():[];
-     old.forEach(r=>{if(r[0])schedule.push([r[0],r[1],r[2],r[3],r[4],r[5]||"受付停止",r[6]||"",r[13]||"",r[14]||"",r[15]||"",r[16]||"",r[17]||""]);});
-    }else if(oldHeader[0]==="講習種別" && oldHeader[1]==="期間開始日"){
-     const old=sh.getLastRow()>=2?sh.getRange(2,1,sh.getLastRow()-1,10).getValues():[];
-     old.forEach(r=>{if(r[0])schedule.push([r[0],r[1],r[2],"","",r[3]||"受付停止",r[4]||"",r[6]||"",r[7]||"",r[8]||"",r[9]||"",""]);});
-    }else throw new Error("講習設定シートの旧形式を判別できません。バックアップ「"+backupName+"」を作成しました。元シートは変更していません。");
+    throw new Error("講習設定シートの旧形式を判別できません。データ保護のため初期設定を中止しました。シートの内容は変更していません。");
    }
   }
-  sh.getDataRange().breakApart();sh.clear();
-  COURSE_SEASON_CONFIG.forEach(season=>{
-   sh.getRange(season.titleRow,1).setValue(season.title);
-   sh.getRange(season.headerRow,1,1,8).setValues([["セット回数","小4以下","小5・6","中1・2","中3・高1","高2・3","QUREO初級","QUREO中級"]]);
-   const rows=[];for(let n=1;n<=season.numericSets;n++)rows.push([n,"","","","","","",""]);
-   rows.push([COURSE_UNLIMITED_LABEL,"","","","","","",""]);
-   const old=savedPrices[season.type]||[];
-   rows.forEach((row,i)=>{const oldRow=old.find(x=>String(x[0])===String(row[0]));if(oldRow)rows[i]=row.map((value,col)=>col<oldRow.length?oldRow[col]:value);});
-   sh.getRange(season.priceStart,1,rows.length,8).setValues(rows);
-  });
-  sh.getRange(COURSE_SCHEDULE_TITLE_ROW,1).setValue("講習日程・受付設定");
-  sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1,1,COURSE_SCHEDULE_HEADERS.length).setValues([COURSE_SCHEDULE_HEADERS]);
-  const types=["春期講習","夏期講習","冬期講習"];
-  sh.getRange(COURSE_SCHEDULE_START_ROW,1,3,COURSE_SCHEDULE_HEADERS.length).setValues(types.map(type=>schedule.find(r=>r[0]===type)||[type,"","","","", "受付停止","","","","","",""]));
-  const maxRows=sh.getMaxRows();if(maxRows>33)sh.deleteRows(34,maxRows-33);
+  const backupBase="講習設定_移行前バックアップ";let backupName=backupBase,n=2;
+  while(ss.getSheetByName(backupName))backupName=backupBase+"_"+(n++);
+  sh.copyTo(ss).setName(backupName);
  }
- sh.getRange(1,1,sh.getMaxRows(),sh.getMaxColumns()).clearDataValidations();sh.setFrozenRows(2);
+
+ // 現行形式ではない場合のみ、既存設定をバックアップしたうえで新レイアウトへ移行する。
+ sh.getDataRange().breakApart();
+ sh.clear();
  COURSE_SEASON_CONFIG.forEach(season=>{
-  const rowCount=season.numericSets+1;
-  sh.getRange(season.priceStart,2,rowCount,7).setNumberFormat("#,##0");
-  sh.getRange(season.titleRow,1,1,8).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
-  sh.getRange(season.headerRow,1,1,8).setFontWeight("bold").setBackground("#f3f3f3");
+  const b=season.baseRow,old=saved[season.type]||{};
+  sh.getRange(b,1).setValue(season.title);
+  sh.getRange(b+1,1,1,10).setValues([[
+   "受付状態",old.status||"受付停止",
+   "前半開始日",(old.dates||[])[0]||"",
+   "前半終了日",(old.dates||[])[1]||"",
+   "後半開始日",(old.dates||[])[2]||"",
+   "後半終了日",(old.dates||[])[3]||""
+  ]]);
+  sh.getRange(b+2,1,1,4).setValues([["合宿日程",(old.campDates||[])[0]||"",(old.campDates||[])[1]||"",(old.campDates||[])[2]||""]]);
+
+  sh.getRange(b+4,1,1,8).setValues([["セット回数",...COURSE_GRADE_KEYS]]);
+  const rows=[];
+  for(let n=1;n<=season.numericSets;n++)rows.push([n,"","","","","","",""]);
+  rows.push([COURSE_UNLIMITED_LABEL,"","","","","","",""]);
+  const oldPrices=old.prices||[];
+  rows.forEach((row,i)=>{
+   const oldRow=oldPrices.find(x=>String(x[0])===String(row[0]));
+   if(oldRow)rows[i]=row.map((v,col)=>col<oldRow.length?oldRow[col]:v);
+  });
+  sh.getRange(season.priceStart,1,rows.length,8).setValues(rows);
+
+  sh.getRange(b+13,1).setValue("合宿料金設定");
+  sh.getRange(b+14,1,1,6).setValues([["参加区分",...COURSE_GRADE_KEYS.slice(0,5)]]);
+  const campRows=[["1日参加","","","","",""],["全日参加","","","","",""]];
+  const oldCamp=old.campPrices||[];
+  campRows.forEach((row,i)=>{
+   const match=oldCamp.find(x=>String(x[0])===row[0]);
+   if(match)campRows[i]=row.map((v,col)=>col<match.length?match[col]:v);
+  });
+  sh.getRange(b+15,1,2,6).setValues(campRows);
+
+  sh.getRange(b,1,1,10).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
+  sh.getRange(b+1,1,2,10).setBackground("#fff8f8");
+  sh.getRange(b+4,1,1,8).setFontWeight("bold").setBackground("#f3f3f3");
+  sh.getRange(b+13,1,1,6).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
+  sh.getRange(b+14,1,1,6).setFontWeight("bold").setBackground("#f3f3f3");
+  sh.getRange(season.priceStart,2,rows.length,7).setNumberFormat("#,##0");
+  sh.getRange(b+15,2,2,5).setNumberFormat("#,##0");
+  sh.getRange(b+1,4,1,7).setNumberFormat("yyyy/mm/dd");
+  sh.getRange(b+2,2,1,3).setNumberFormat("yyyy/mm/dd");
+  sh.getRange(b+1,2).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["受付中","受付停止"],true).setAllowInvalid(false).build());
  });
- const scheduleEnd=COURSE_SCHEDULE_START_ROW+2;
- sh.getRange(COURSE_SCHEDULE_START_ROW,2,3,4).setNumberFormat("yyyy/mm/dd");
- sh.getRange(COURSE_SCHEDULE_START_ROW,9,3,3).setNumberFormat("yyyy/mm/dd");
- sh.getRange("F"+COURSE_SCHEDULE_START_ROW+":F"+scheduleEnd).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["受付中","受付停止"],true).setAllowInvalid(false).build());
- sh.getRange("A"+COURSE_SCHEDULE_START_ROW+":A"+scheduleEnd).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["春期講習","夏期講習","冬期講習"],true).setAllowInvalid(false).build());
- sh.getRange(COURSE_SCHEDULE_TITLE_ROW,1,1,COURSE_SCHEDULE_HEADERS.length).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
- sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1,1,COURSE_SCHEDULE_HEADERS.length).setFontWeight("bold").setBackground("#f3f3f3");
- sh.setColumnWidths(1,COURSE_SCHEDULE_HEADERS.length,130);sh.setColumnWidth(1,150);
- if(sh.getMaxRows()<37)sh.insertRowsAfter(sh.getMaxRows(),37-sh.getMaxRows());
- // A34 is reused from the previous schedule table; remove its old course-type validation before writing the camp title.
- sh.getRange("A34").clearDataValidations();
- if(sh.getRange(34,1).getDisplayValue()!=="合宿料金設定"){
-  sh.getRange(34,1).setValue("合宿料金設定");
-  sh.getRange(35,1,1,6).setValues([["参加区分","小4以下","小5・6","中1・2","中3・高1","高2・高3"]]);
-  sh.getRange(36,1,2,6).setValues([["1日参加","","","","",""],["全日参加","","","","",""]]);
- }
- if(!sh.getRange(34,1,1,6).isPartOfMerge())sh.getRange(34,1,1,6).merge();
- sh.getRange(34,1,1,6).setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
- sh.getRange(35,1,1,6).setFontWeight("bold").setBackground("#f3f3f3");
- sh.getRange(36,2,2,5).setNumberFormat("#,##0");
- let app=ss.getSheetByName(COURSE_APPLICATION_SHEET);if(!app)app=ss.insertSheet(COURSE_APPLICATION_SHEET);
+ sh.getRange(1,1,sh.getMaxRows(),sh.getMaxColumns()).clearDataValidations();
+ COURSE_SEASON_CONFIG.forEach(season=>{
+  const b=season.baseRow;
+  sh.getRange(b+1,2).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["受付中","受付停止"],true).setAllowInvalid(false).build());
+  sh.getRange(b+1,4,1,7).setNumberFormat("yyyy/mm/dd");
+  sh.getRange(b+2,2,1,3).setNumberFormat("yyyy/mm/dd");
+ });
+ sh.setFrozenRows(1);
+ sh.setColumnWidths(1,10,130);
+ sh.setColumnWidth(1,150);
+ sh.setColumnWidth(2,140);
+ if(sh.getMaxRows()<55)sh.insertRowsAfter(sh.getMaxRows(),55-sh.getMaxRows());
+
+ let app=ss.getSheetByName(COURSE_APPLICATION_SHEET);
+ if(!app)app=ss.insertSheet(COURSE_APPLICATION_SHEET);
  const heads=["状態","受付日時","講習種別","生徒番号","生徒氏名","メールアドレス","学年区分","受講科目","セット数","必要コマ数","登録コマ詳細","合宿参加区分・日","講習料金","合宿料金","合計料金","連絡事項"];
  if(!app.getLastRow())app.getRange(1,1,1,heads.length).setValues([heads]);
  else{
@@ -1918,7 +1957,9 @@ function setupCourseSpreadsheet(){
   if(ah.length===14&&ah[0]==="状態"&&ah[12]==="料金"&&ah[13]==="連絡事項"){app.insertColumnAfter(13);app.insertColumnAfter(13);app.getRange(1,1,1,heads.length).setValues([heads]);}
   else if(ah.slice(0,heads.length).join("|")!==heads.join("|"))throw new Error("講習申請一覧シートの見出しが想定と異なります。データ保護のため初期設定を中止しました。");
  }
- app.setFrozenRows(1);app.getRange("A2:A").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["未確認","処理済","要確認"],true).setAllowInvalid(false).build());app.setColumnWidths(1,heads.length,140);
+ app.setFrozenRows(1);
+ app.getRange("A2:A").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["未確認","処理済","要確認"],true).setAllowInvalid(false).build());
+ app.setColumnWidths(1,heads.length,140);
  return ss.getUrl();
 }
 
