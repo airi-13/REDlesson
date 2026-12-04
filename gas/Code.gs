@@ -1828,7 +1828,7 @@ function setupCourseSpreadsheet(){
     dates:sh.getRange(b+2,2,1,4).getValues()[0],
     campDates:sh.getRange(b+2,6,1,3).getValues()[0],
     prices:sh.getRange(b+5,1,season.numericSets+1,8).getValues(),
-    campPrices:sh.getRange(b+15,1,2,6).getValues()
+    campPrices:sh.getRange(b+12,1,2,6).getValues()
    };
   });
  }else if(sh&&sh.getLastRow()>0){
