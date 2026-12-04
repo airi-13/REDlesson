@@ -14,6 +14,7 @@ function priceGradeKey(){return $("grade").value;}
 function normalSubjects(){return selectedSubjects().filter(x=>!x.startsWith("QUREO"));}
 function qureoSubject(){return selectedSubjects().find(x=>x==="QUREO初級"||x==="QUREO中級")||"";}
 function hasQureoSubject(){return !!qureoSubject();}
+function isQureoOnly(){return hasQureoSubject()&&normalSubjects().length===0;}
 function selectedSet(selectId){return $(selectId).value;}
 function isUnlimited(value){return value==="通い放題";}
 function setAmount(value,key){return Number(current&&current.prices&&current.prices[String(value)]&&current.prices[String(value)][key]||0);}
@@ -84,7 +85,7 @@ function renderCourse(){
  $("coursePeriod").innerHTML=current?current.ranges.map(r=>"<strong>"+esc(r.label)+"</strong>："+fmt(r.startDate)+"～"+fmt(r.endDate)).join("　／　"):"";
  renderSetOptions();updatePriceDisplay();$("slotDays").innerHTML="";$("campDays").innerHTML="";if(!current)return;
  current.ranges.forEach(range=>{const group=document.createElement("div");group.className="course-range";group.innerHTML="<h3>"+esc(range.label)+"</h3>";range.dates.forEach(date=>{const day=document.createElement("section");day.className="slot-day";day.innerHTML="<h4>"+fmt(date)+"</h4><div class='slot-grid'>"+timeSlots.map((slot,i)=>"<label class='slot-choice'><input type='checkbox' value='"+slot.id+"' data-index='"+i+"' data-date='"+date+"'><span>"+slot.id+"<small>"+slot.time+"</small></span></label>").join("")+"</div>";group.appendChild(day);});$("slotDays").appendChild(group);});
- const q=hasQureoSubject();
+ const q=isQureoOnly();
  $("campSection").classList.toggle("hidden",q||!current.campDates.length);
  
  $("campDays").innerHTML=current.campDates.length?current.campDates.map((date,i)=>"<label class='camp-choice'><input type='checkbox' checked value='"+date+"'><span><strong>"+(i+1)+"日目</strong>　"+fmt(date)+"　13:30～20:10</span></label>").join(""):"<p class='muted'>この講習の合宿日程は設定されていません。</p>";
@@ -104,7 +105,7 @@ function selectedCampParticipation(){
 function updateCampSelection(){updateCampPrice();}
 function updateCampPrice(){
  if(!current)return;
- const grade=$("grade").value,q=hasQureoSubject(),count=selectedCampDates().length,total=current.campDates.length,mode=selectedCampParticipation();
+ const grade=$("grade").value,q=isQureoOnly(),count=selectedCampDates().length,total=current.campDates.length,mode=selectedCampParticipation();
  const key=mode==="one_day"?"1日参加":mode==="all_days"?"全日参加":"";
  const amount=key?Number((current.campPrices&&current.campPrices[key]||{})[grade]||0):0;
  $("campPriceDisplay").textContent=q?"QUREOは合宿対象外です。":!count?"合宿不参加":mode==="invalid"?"参加日が一部のみ選択されています。1日参加（1日だけ）または全日参加（すべて）を選択してください。":key+"："+(amount?amount.toLocaleString("ja-JP")+"円":"料金未設定");
@@ -136,7 +137,7 @@ function validate(){
  $("absenceReasonError").textContent=absence&&!absenceReason?"欠席理由を入力してください。":"";
  $("slotsError").textContent=absence?"":!slotPairsValid?"1コマは連続する2枠を選択してください。":!unlimited&&needed&&chosen>needed?"選択コマ数が必要コマ数を超えています。":needed&&chosen<needed?"あと"+(needed-chosen)+"コマ分（"+((needed-chosen)*2-rawChosen%2)+"枠）選択してください。":"";
  const priceValid=absence||(normalValid&&qureoValid&&normalEnough&&qureoEnough&&priceTotal()>0);
- const campMode=selectedCampParticipation(),campKey=campMode==="one_day"?"1日参加":campMode==="all_days"?"全日参加":"",campFee=campKey?Number((current&&current.campPrices&&current.campPrices[campKey]||{})[grade]||0):0,campValid=hasQureoSubject()||!current||!current.campDates.length||campMode==="none"||(campMode!=="invalid"&&campFee>0);
+ const campMode=selectedCampParticipation(),campKey=campMode==="one_day"?"1日参加":campMode==="all_days"?"全日参加":"",campFee=campKey?Number((current&&current.campPrices&&current.campPrices[campKey]||{})[grade]||0):0,campValid=isQureoOnly()||!current||!current.campDates.length||campMode==="none"||(campMode!=="invalid"&&campFee>0);
  updateCampPrice();
  const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&priceValid&&(absence?!!absenceReason:slotPairsValid&&chosen>=needed&&(unlimited||needed>0&&chosen===needed))&&campValid;
  $("confirmButton").disabled=!ok;
@@ -145,7 +146,7 @@ function validate(){
 function collect(){
  const grade=$("grade").value,normalSet=selectedSet("normalSetCount"),qureoSet=selectedSet("qureoSetCount"),absence=!normalSubjects().length&&!qureoSubject()&&$("setCount").value==="0";
  const totalPrice=absence?0:priceTotal(),absenceReason=$("absenceReason").value.trim(),normalNotes=$("notes").value.trim();
- return {action:"course",grade:grade,totalPrice:totalPrice,studentId:$("studentId").value.trim(),studentName:$("studentName").value.trim(),email:$("email").value.trim(),courseType:current.type,subjects:selectedSubjects(),setCount:absence?"0":"",normalSetCount:normalSet,qureoSetCount:qureoSet,slots:selectedSlots(),campParticipation:hasQureoSubject()?"none":selectedCampParticipation(),campDates:hasQureoSubject()?[]:selectedCampDates(),absenceReason:absenceReason,notes:normalNotes};
+ return {action:"course",grade:grade,totalPrice:totalPrice,studentId:$("studentId").value.trim(),studentName:$("studentName").value.trim(),email:$("email").value.trim(),courseType:current.type,subjects:selectedSubjects(),setCount:absence?"0":"",normalSetCount:normalSet,qureoSetCount:qureoSet,slots:selectedSlots(),campParticipation:isQureoOnly()?"none":selectedCampParticipation(),campDates:isQureoOnly()?[]:selectedCampDates(),absenceReason:absenceReason,notes:normalNotes};
 }
 function showConfirm(){
  const d=collect(),camp=d.campParticipation==="none"?"不参加":(d.campParticipation==="one_day"?"1日参加":"全日参加")+"："+d.campDates.map(x=>fmt(x)).join("、");
@@ -177,9 +178,9 @@ async function init(){
 
 ruleAcknowledged.addEventListener("change",()=>{ruleConfirm.disabled=!ruleAcknowledged.checked;});
 ruleConfirm.addEventListener("click",()=>{if(!ruleAcknowledged.checked)return;ruleIntro.classList.add("hidden");form.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});});
-$("grade").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();$("campSection").classList.toggle("hidden",hasQureoSubject()||!current||!current.campDates.length);updateCampSelection();validate();});
+$("grade").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();$("campSection").classList.toggle("hidden",isQureoOnly()||!current||!current.campDates.length);updateCampSelection();validate();});
 $("campDays").addEventListener("change",()=>{updateCampPrice();validate();});
-$("subjects").addEventListener("change",()=>{const qChecks=[...$("subjects").querySelectorAll("input:checked")].filter(x=>x.value==="QUREO初級"||x.value==="QUREO中級");if(qChecks.length>1){qChecks.slice(0,-1).forEach(x=>x.checked=false);alert("QUREOは初級・中級のどちらか一方を選択してください。");}renderSetOptions();updateSetMode();updatePriceDisplay();$("campSection").classList.toggle("hidden",hasQureoSubject()||!current||!current.campDates.length);if(hasQureoSubject())$("campDays").querySelectorAll("input:checked").forEach(x=>x.checked=false);updateCampSelection();validate();});
+$("subjects").addEventListener("change",()=>{const qChecks=[...$("subjects").querySelectorAll("input:checked")].filter(x=>x.value==="QUREO初級"||x.value==="QUREO中級");if(qChecks.length>1){qChecks.slice(0,-1).forEach(x=>x.checked=false);alert("QUREOは初級・中級のどちらか一方を選択してください。");}renderSetOptions();updateSetMode();updatePriceDisplay();$("campSection").classList.toggle("hidden",hasQureoSubject()||!current||!current.campDates.length);if(isQureoOnly())$("campDays").querySelectorAll("input:checked").forEach(x=>x.checked=false);else if(current&&current.campDates.length&&!$("campDays").querySelector("input:checked"))$("campDays").querySelectorAll("input").forEach(x=>x.checked=true);updateCampSelection();validate();});
 ["normalSetCount","qureoSetCount"].forEach(id=>$(id).addEventListener("change",()=>{updatePriceDisplay();validate();}));
 $("setCount").addEventListener("change",()=>{updateSetMode();validate();});
 form.addEventListener("input",validate);form.addEventListener("change",validate);
