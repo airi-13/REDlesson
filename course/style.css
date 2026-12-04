@@ -22,3 +22,7 @@
 #confirmation .confirm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;width:100%;}
 #confirmation .confirm-actions > button{display:block;width:100%;min-width:0;margin:0;}
 @media(max-width:560px){#confirmation .confirm-actions{grid-template-columns:1fr;}}
+
+
+/* 合宿対象の案内は箇条書きにせず、対象別に整理して表示 */
+.camp-targets{margin:8px 0 0;padding-left:0;line-height:1.9;font-size:14px;}
