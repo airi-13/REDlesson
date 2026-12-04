@@ -1827,7 +1827,7 @@ function setupCourseSpreadsheet(){
    const b=season.baseRow;
    saved[season.type]={
     status:sh.getRange(b+1,2).getValue()||"受付停止",
-    dates:sh.getRange(b+1,4,1,7).getValues()[0],
+    dates:[sh.getRange(b+1,4).getValue(),sh.getRange(b+1,6).getValue(),sh.getRange(b+1,8).getValue(),sh.getRange(b+1,10).getValue()],
     campDates:sh.getRange(b+2,2,1,3).getValues()[0],
     prices:sh.getRange(season.priceStart,1,season.numericSets+1,8).getValues(),
     campPrices:sh.getRange(b+15,1,2,6).getValues()
@@ -1972,25 +1972,60 @@ function courseDates_(start,end){
 
 function getCourseConfig_(){
  const sh=getCourseSpreadsheet_().getSheetByName(COURSE_CONFIG_SHEET);
- if(!sh||sh.getLastRow()<COURSE_SCHEDULE_START_ROW+2)return{success:true,configured:!!sh,courses:[]};
- const pricesByType={};
+ if(!sh||sh.getLastRow()<1)return{success:true,configured:!!sh,courses:[]};
+ const courses=[];
  COURSE_SEASON_CONFIG.forEach(season=>{
-  const values=sh.getRange(season.priceStart,1,season.numericSets+1,8).getValues(),bySet={};
-  values.forEach(row=>{const key=String(row[0]||"").trim();if(!key)return;const gradePrices={};COURSE_GRADE_KEYS.forEach((grade,i)=>gradePrices[grade]=Number(row[i+1])||0);bySet[key]=gradePrices;});
-  pricesByType[season.type]=bySet;
- });
- const campPrices={};sh.getRange(36,1,2,6).getValues().forEach(row=>{const k=String(row[0]||"").trim();if(k){campPrices[k]={};COURSE_GRADE_KEYS.slice(0,5).forEach((grade,i)=>campPrices[k][grade]=Number(row[i+1])||0);}});
- const rows=sh.getRange(COURSE_SCHEDULE_START_ROW,1,3,COURSE_SCHEDULE_HEADERS.length).getValues(),courses=[];
- rows.forEach(r=>{
-  const type=String(r[0]||"").trim();if(!type||String(r[5]||"").trim()!=="受付中")return;
-  const a=calendarDateKey_(r[1]),b=calendarDateKey_(r[2]),c=calendarDateKey_(r[3]),d=calendarDateKey_(r[4]),ranges=[];
-  if(a&&b&&a<=b)ranges.push({label:"前半",startDate:a,endDate:b,dates:courseDates_(a,b)});
+  const b=season.baseRow;
+  const status=String(sh.getRange(b+1,2).getDisplayValue()||"").trim();
+  if(status!=="受付中")return;
+
+  const values=sh.getRange(season.priceStart,1,season.numericSets+1,8).getValues(),prices={};
+  values.forEach(row=>{
+   const key=String(row[0]||"").trim();
+   if(!key)return;
+   const gradePrices={};
+   COURSE_GRADE_KEYS.forEach((grade,i)=>gradePrices[grade]=Number(row[i+1])||0);
+   prices[key]=gradePrices;
+  });
+
+  const dateValues=[
+   sh.getRange(b+1,4).getValue(),
+   sh.getRange(b+1,6).getValue(),
+   sh.getRange(b+1,8).getValue(),
+   sh.getRange(b+1,10).getValue()
+  ];
+  const a=calendarDateKey_(dateValues[0]),bb=calendarDateKey_(dateValues[1]);
+  const c=calendarDateKey_(dateValues[2]),d=calendarDateKey_(dateValues[3]);
+  const ranges=[];
+  if(a&&bb&&a<=bb)ranges.push({label:"前半",startDate:a,endDate:bb,dates:courseDates_(a,bb)});
   if(c&&d&&c<=d)ranges.push({label:"後半",startDate:c,endDate:d,dates:courseDates_(c,d)});
   if(!ranges.length)return;
-  const prices=pricesByType[type]||{};
-  const availableSetCounts=Object.keys(prices).filter(key=>Object.values(prices[key]).some(price=>price>0)).sort((x,y)=>{if(x==="通い放題")return 1;if(y==="通い放題")return -1;return Number(x)-Number(y);});
-  const season=COURSE_SEASON_CONFIG.find(x=>x.type===type);
-  courses.push({type,ranges,dates:ranges.flatMap(x=>x.dates),priceText:String(r[6]||""),prices,availableSetCounts,lessonsPerSet:season.lessonsPerSet,priceNote:String(r[7]||""),campDates:[r[8],r[9],r[10]].map(calendarDateKey_).filter(Boolean),campPrices});
+
+  const campDates=sh.getRange(b+2,2,1,3).getValues()[0].map(calendarDateKey_).filter(Boolean);
+  const campPrices={};
+  sh.getRange(b+15,1,2,6).getValues().forEach(row=>{
+   const key=String(row[0]||"").trim();
+   if(!key)return;
+   campPrices[key]={};
+   COURSE_GRADE_KEYS.slice(0,5).forEach((grade,i)=>campPrices[key][grade]=Number(row[i+1])||0);
+  });
+  const availableSetCounts=Object.keys(prices).filter(key=>Object.values(prices[key]).some(price=>price>0)).sort((x,y)=>{
+   if(x===COURSE_UNLIMITED_LABEL)return 1;
+   if(y===COURSE_UNLIMITED_LABEL)return -1;
+   return Number(x)-Number(y);
+  });
+  courses.push({
+   type:season.type,
+   ranges,
+   dates:ranges.flatMap(x=>x.dates),
+   priceText:"",
+   prices,
+   availableSetCounts,
+   lessonsPerSet:season.lessonsPerSet,
+   priceNote:"",
+   campDates,
+   campPrices
+  });
  });
  return{success:true,configured:true,courses};
 }
