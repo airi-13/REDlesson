@@ -1933,7 +1933,7 @@ function getCourseConfig_(){
 
   const campDates=sh.getRange(b+2,6,1,3).getValues()[0].map(calendarDateKey_).filter(Boolean);
   const campPrices={};
-  sh.getRange(b+6+season.numericSets,1,2,6).getValues().forEach(row=>{
+  sh.getRange(b+7+season.numericSets,1,2,6).getValues().forEach(row=>{
    const key=String(row[0]||"").trim();
    if(!key)return;
    campPrices[key]={};
