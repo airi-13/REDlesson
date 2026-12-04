@@ -63,3 +63,6 @@ body{font-size:15px;line-height:1.7}
   .course-overview h3,.course-subsection h3,.slot-day h3{font-size:16px}
   .card{padding:19px 16px}
 }
+
+/* 講習種別と講習期間をひとつの案内ブロックにまとめる */
+.course-info-panel{padding:13px 15px;background:#f5f7f8;border-radius:10px;margin-top:12px;line-height:1.7}.course-info-panel .field{margin:0}.course-info-panel .field label{display:block;margin:0 0 2px}.course-info-panel #courseTypeDisplay{margin:0;font-weight:700}.course-info-panel #coursePeriod{margin-top:4px}
