@@ -13,7 +13,7 @@
 .rule-confirm{margin-top:22px;padding-top:18px;border-top:1px solid #e5e9ec;text-align:center}
 .rule-check{display:flex;align-items:center;justify-content:center;gap:9px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:13px}
 .rule-check input{width:20px;height:20px;margin:0;accent-color:#e60012}
-.rule-confirm .primary-button{width:100%;max-width:360px}
+.rule-confirm .primary-button{display:block;width:100%;max-width:360px;margin-left:auto;margin-right:auto}
 
 
 /* 申請ボタンの位置・幅を統一 */
