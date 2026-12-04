@@ -154,7 +154,7 @@ function validate(){
  $("gradeError").textContent=grade?"":"学年区分を選択してください。";
  $("subjectsError").textContent=!absence&&!normal.length&&!q?"受講する科目を1つ以上選択してください。":"";
  $("absenceReasonError").textContent=absence&&!absenceReason?"欠席理由を入力してください。":"";
- $("slotsError").textContent=absence?"":!slotPairsValid?"1コマは連続する2枠を選択してください。":!unlimited&&needed&&chosen>needed?"選択コマ数が必要コマ数を超えています。":!unlimited&&needed&&chosen<needed?"あと"+(needed-chosen)+"コマ分（"+((needed-chosen)*2-rawChosen%2)+"枠）選択してください。":"";
+ $("slotsError").textContent=absence?"":!slotPairsValid?"1コマは連続する2枠を選択してください。":!unlimited&&needed&&chosen>needed?"選択コマ数が必要コマ数を超えています。":needed&&chosen<needed?"あと"+(needed-chosen)+"コマ分（"+((needed-chosen)*2-rawChosen%2)+"枠）選択してください。":"";
  const priceValid=absence||(normalValid&&qureoValid&&normalEnough&&qureoEnough&&priceTotal()>0);
  const campMode=selectedCampParticipation(),campKey=campMode==="one_day"?"1日参加":campMode==="all_days"?"全日参加":"",campFee=campKey?Number((current&&current.campPrices&&current.campPrices[campKey]||{})[grade]||0):0,campValid=hasQureoSubject()||!current||!current.campDates.length||campMode==="none"||(campMode!=="invalid"&&campFee>0);
  updateCampPrice();
