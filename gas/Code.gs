@@ -1803,7 +1803,6 @@ const COURSE_SEASON_CONFIG = [
   {type:"夏期講習",title:"夏期講習 設定",baseRow:19,priceStart:24,numericSets:6,lessonsPerSet:5},
   {type:"冬期講習",title:"冬期講習 設定",baseRow:37,priceStart:42,numericSets:5,lessonsPerSet:4}
 ];
-const COURSE_LAYOUT_VERSION = "講習設定_v2";
 
 function getCourseSpreadsheet_(){return SpreadsheetApp.openById(SPREADSHEET_ID);}
 
@@ -1817,7 +1816,6 @@ function setupCourseSpreadsheet(){
  if(!sh)sh=ss.insertSheet(COURSE_CONFIG_SHEET);
 
  const saved={};
- let needsBackup=sh.getLastRow()>0;
  const isV2=sh.getRange(1,1).getDisplayValue()==="春期講習 設定" &&
             sh.getRange(19,1).getDisplayValue()==="夏期講習 設定" &&
             sh.getRange(37,1).getDisplayValue()==="冬期講習 設定";
@@ -1833,7 +1831,6 @@ function setupCourseSpreadsheet(){
     campPrices:sh.getRange(b+15,1,2,6).getValues()
    };
   });
-  needsBackup=false;
  }else if(sh.getLastRow()>0){
   const currentTitle=sh.getRange(1,1).getDisplayValue();
   const header30=sh.getRange(30,1).getDisplayValue();
@@ -1868,13 +1865,13 @@ function setupCourseSpreadsheet(){
   }else{
    const oldHeader=sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getDisplayValues()[0];
    if(oldHeader[0]==="講習種別" && oldHeader[1]==="前半開始日"){
-    const old=sh.getRange(2,1,Math.max(sh.getLastRow()-1,0),Math.max(sh.getLastColumn(),18)).getValues();
+    const old=sh.getLastRow()>=2?sh.getRange(2,1,sh.getLastRow()-1,Math.max(sh.getLastColumn(),18)).getValues():[];
     old.forEach(r=>{
      if(!r[0])return;
      saved[r[0]]={status:r[5]||"受付停止",dates:[r[1],r[2],r[3],r[4]],campDates:[r[14],r[15],r[16]]};
     });
    }else if(oldHeader[0]==="講習種別" && oldHeader[1]==="期間開始日"){
-    const old=sh.getRange(2,1,Math.max(sh.getLastRow()-1,0),10).getValues();
+    const old=sh.getLastRow()>=2?sh.getRange(2,1,sh.getLastRow()-1,10).getValues():[];
     old.forEach(r=>{
      if(!r[0])return;
      saved[r[0]]={status:r[3]||"受付停止",dates:[r[1],r[2],"",""],campDates:[r[7],r[8],r[9]]};
