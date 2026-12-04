@@ -1899,6 +1899,8 @@ function setupCourseSpreadsheet(){
  sh.getRange(COURSE_SCHEDULE_HEADER_ROW,1,1,COURSE_SCHEDULE_HEADERS.length).setFontWeight("bold").setBackground("#f3f3f3");
  sh.setColumnWidths(1,COURSE_SCHEDULE_HEADERS.length,130);sh.setColumnWidth(1,150);
  if(sh.getMaxRows()<37)sh.insertRowsAfter(sh.getMaxRows(),37-sh.getMaxRows());
+ // A34 is reused from the previous schedule table; remove its old course-type validation before writing the camp title.
+ sh.getRange("A34").clearDataValidations();
  if(sh.getRange(34,1).getDisplayValue()!=="合宿料金設定"){
   sh.getRange(34,1).setValue("合宿料金設定");
   sh.getRange(35,1,1,6).setValues([["参加区分","小4以下","小5・6","中1・2","中3・高1","高2・高3"]]);
