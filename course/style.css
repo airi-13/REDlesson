@@ -14,3 +14,11 @@
 .rule-check{display:flex;align-items:center;justify-content:center;gap:9px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:13px}
 .rule-check input{width:20px;height:20px;margin:0;accent-color:#e60012}
 .rule-confirm .primary-button{width:100%;max-width:360px}
+
+
+/* 申請ボタンの位置・幅を統一 */
+#courseForm > .buttons{display:flex;justify-content:center;align-items:center;width:100%;margin:18px auto 0;padding:0;}
+#courseForm > .buttons > .primary-button{display:block;width:100%;max-width:360px;margin:0 auto;}
+#confirmation .confirm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;width:100%;}
+#confirmation .confirm-actions > button{display:block;width:100%;min-width:0;margin:0;}
+@media(max-width:560px){#confirmation .confirm-actions{grid-template-columns:1fr;}}
