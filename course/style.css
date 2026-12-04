@@ -25,4 +25,4 @@
 
 
 /* 合宿対象の案内は箇条書きにせず、対象別に整理して表示 */
-.course-overview>.camp-targets{margin:8px 0 0;padding-left:2em;line-height:1.9;font-size:14px;}
+.course-overview>.camp-targets{margin:8px 0 0 1em;padding-left:0;line-height:1.8;font-size:13px;}
