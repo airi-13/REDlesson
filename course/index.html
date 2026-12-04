@@ -47,15 +47,15 @@
     <div data-common-block="student-info"></div>
     <section class="card course-block">
       <div class="section-heading"><h2>講習</h2></div>
-      <div class="field"><label for="courseType">講習種別 <span class="required">必須</span></label><select id="courseType"><option value="">選択してください</option></select><p id="courseTypeError" class="error"></p></div>
+      <div class="field"><label>講習種別</label><p id="courseTypeDisplay" class="info-panel"></p><input id="courseType" type="hidden"></div>
       <div id="coursePeriod" class="info-panel"></div>
       <div class="course-subsection">
         <h3>受講科目・セット数</h3>
-        <div class="field"><label for="grade">学年区分 <span class="required">必須</span></label><select id="grade"><option value="">選択してください</option><option>小4以下</option><option>小5・6</option><option>中1・2</option><option>中3・高1</option><option>高2・高3</option><option>QUREO初級</option><option>QUREO中級</option></select><p id="gradeError" class="error"></p></div>
+        <div class="field"><label for="grade">学年区分 <span class="required">必須</span></label><select id="grade"><option value="">選択してください</option><option>小4以下</option><option>小5・6</option><option>中1・2</option><option>中3・高1</option><option>高2・高3</option></select><p id="gradeError" class="error"></p></div>
         <div class="field"><label for="setCount">セット数 <span class="required">必須</span></label><select id="setCount"><option value="">選択してください</option></select><p id="setCountError" class="error"></p></div>
                 <div id="subjectSelection" class="hidden">
           <p class="help">受講する科目をすべて選択してください。選択した科目数以上のセット数を選択してください。</p>
-          <div id="subjects" class="subject-grid"><label class="choice"><input type="checkbox" value="英語"><span>英語</span></label><label class="choice"><input type="checkbox" value="国語"><span>国語</span></label><label class="choice"><input type="checkbox" value="数学"><span>数学</span></label><label class="choice"><input type="checkbox" value="理科"><span>理科</span></label><label class="choice"><input type="checkbox" value="社会"><span>社会</span></label><label class="choice"><input type="checkbox" value="QUREO"><span>QUREO</span></label></div>
+          <div id="subjects" class="subject-grid"><label class="choice"><input type="checkbox" value="英語"><span>英語</span></label><label class="choice"><input type="checkbox" value="国語"><span>国語</span></label><label class="choice"><input type="checkbox" value="数学"><span>数学</span></label><label class="choice"><input type="checkbox" value="理科"><span>理科</span></label><label class="choice"><input type="checkbox" value="社会"><span>社会</span></label><label class="choice"><input type="checkbox" value="QUREO初級"><span>QUREO 初級</span></label><label class="choice"><input type="checkbox" value="QUREO中級"><span>QUREO 中級</span></label></div>
           <p id="subjectsError" class="error"></p>
         </div>
       </div>
@@ -97,5 +97,5 @@
   <footer>© RED天王台教室</footer>
 </main>
 <script src="../common.js?v=20261011-1"></script>
-<script src="./script.js?v=20261204-12"></script>
+<script src="./script.js?v=20261204-13"></script>
 </body></html>
