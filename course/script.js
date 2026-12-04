@@ -101,7 +101,7 @@ function selectedSlots(){
 }
 function renderCourse(){
  const type=$("courseType").value;current=courses.find(c=>c.type===type)||null;
- $("coursePeriod").innerHTML=current?current.ranges.map(r=>"<div><strong>"+esc(r.label)+"</strong>："+fmt(r.startDate)+"～"+fmt(r.endDate)+"</div>").join(""):"";
+ $("coursePeriod").innerHTML=current?current.ranges.map(r=>"<strong>"+esc(r.label)+"</strong>："+fmt(r.startDate)+"～"+fmt(r.endDate)).join("　／　"):"";
  renderSetOptions();updatePriceDisplay();$("slotDays").innerHTML="";$("campDays").innerHTML="";if(!current)return;
  current.ranges.forEach(range=>{const group=document.createElement("div");group.className="course-range";group.innerHTML="<h3>"+esc(range.label)+"</h3>";range.dates.forEach(date=>{const day=document.createElement("section");day.className="slot-day";day.innerHTML="<h4>"+fmt(date)+"</h4><div class='slot-grid'>"+timeSlots.map((slot,i)=>"<label class='slot-choice'><input type='checkbox' value='"+slot.id+"' data-index='"+i+"' data-date='"+date+"'><span>"+slot.id+"<small>"+slot.time+"</small></span></label>").join("")+"</div>";group.appendChild(day);});$("slotDays").appendChild(group);});
  const q=hasQureoSubject();
