@@ -31,3 +31,35 @@
 .course-overview .important-notice{font-weight:800;text-decoration-line:underline;text-decoration-color:#e60012;text-decoration-thickness:2px;text-underline-offset:4px;}
 
 .course-price-table tr.selected-price-row th,.course-price-table tr.selected-price-row td{background:#ffe1e4;color:#a4000b;font-weight:800;border-top:2px solid #e60012;border-bottom:2px solid #e60012}
+
+
+/* ページ全体の文字サイズ・見出し階層を統一 */
+body{font-size:15px;line-height:1.7}
+.page-title h1{font-size:25px;line-height:1.35;font-weight:800}
+#ruleIntro,#courseForm,#confirmation,#success{font-size:15px;line-height:1.7}
+.course-overview h2{font-size:21px;line-height:1.4;font-weight:800}
+.section-heading h2,#confirmation>.section-title,#success h2{font-size:20px;line-height:1.4;font-weight:800}
+.course-overview h3,.course-subsection h3,.slot-day h3{font-size:16px;line-height:1.5;font-weight:800}
+.course-overview>p,.camp-fee p{font-size:15px;line-height:1.8}
+.course-overview ul{font-size:15px;line-height:1.85}
+.course-overview>.camp-targets{font-size:14px;line-height:1.8}
+.field label,.rule-check,.choice,.camp-choice{font-size:15px;line-height:1.5}
+.field input,.field select,.field textarea,#courseForm input,#courseForm select,#courseForm textarea{font-size:15px}
+.help,.error{font-size:13px;line-height:1.6}
+.info-panel,.camp-fee{font-size:14px;line-height:1.75}
+.slot-legend{font-size:13px;line-height:1.8}
+.slot-choice span{font-size:14px;line-height:1.45}
+.slot-choice small{font-size:12px}
+.course-price-table{font-size:13px;line-height:1.5}
+.course-price-table th,.course-price-table td{font-size:13px}
+.rule-confirm .rule-check{font-size:14px}
+.confirmation-list,.confirmation-value{font-size:14px;line-height:1.8}
+.confirmation-label{font-size:12px}
+.success-card>p{font-size:15px;line-height:1.8}
+@media(max-width:650px){
+  .page-title h1{font-size:23px}
+  .course-overview h2{font-size:20px}
+  .section-heading h2,#confirmation>.section-title,#success h2{font-size:19px}
+  .course-overview h3,.course-subsection h3,.slot-day h3{font-size:16px}
+  .card{padding:19px 16px}
+}
