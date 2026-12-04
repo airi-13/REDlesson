@@ -1835,8 +1835,9 @@ function setupCourseSpreadsheet(){
   const currentTitle=sh.getRange(1,1).getDisplayValue();
   const header30=sh.getRange(30,1).getDisplayValue();
   if(currentTitle==="春期講習 料金設定" && header30==="講習種別"){
-   COURSE_SEASON_CONFIG.forEach(season=>{
-    saved[season.type]={prices:sh.getRange(season.priceStart,1,season.numericSets+1,8).getValues()};
+   [3,12,22].forEach((row,index)=>{
+    const season=COURSE_SEASON_CONFIG[index];
+    saved[season.type]={prices:sh.getRange(row,1,season.numericSets+1,8).getValues()};
    });
    const rows=sh.getRange(31,1,3,12).getValues();
    rows.forEach(r=>{
