@@ -1609,7 +1609,7 @@ function meetingDateKey_(value, displayValue) {
     return Utilities.formatDate(value, TIME_ZONE, "yyyy-MM-dd");
   }
   const text = String(displayValue || value || "").trim();
-  const m = text.match(/(\\d{4})\\s*[年\\/-]\\s*(\\d{1,2})\\s*[月\\/-]\\s*(\\d{1,2})/);
+  const m = text.match(/(\d{4})\s*[年\\/-]\s*(\d{1,2})\s*[月\\/-]\s*(\d{1,2})/);
   if (!m) return "";
   return m[1] + "-" + String(m[2]).padStart(2, "0") + "-" + String(m[3]).padStart(2, "0");
 }
@@ -1676,7 +1676,7 @@ function meetingTimeKey_(value, displayValue) {
     text = Utilities.formatDate(value, TIME_ZONE, "HH:mm");
   }
   if (!text) text = String(value == null ? "" : value).trim();
-  const match = text.match(/^(\\d{1,2}):(\\d{2})(?::\\d{2})?$/);
+  const match = text.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
   if (!match) return text.replace(/：/g, ":");
   return String(match[1]).padStart(2, "0") + ":" + match[2];
 }
@@ -1963,7 +1963,7 @@ function getCourseConfig_(){
 
 function submitCourseApplication_(data){
  const id=String(data.studentId||"").trim(),name=String(data.studentName||"").trim(),email=String(data.email||"").trim(),type=String(data.courseType||"").trim(),grade=String(data.grade||"").trim(),subjects=Array.isArray(data.subjects)?data.subjects.map(String):[],absence=String(data.setCount||"").trim()==="0",normalSet=String(data.normalSetCount||"").trim(),qureoSet=String(data.qureoSetCount||"").trim(),slots=Array.isArray(data.slots)?data.slots:[],camp=Array.isArray(data.campDates)?data.campDates.map(String):[],campParticipation=String(data.campParticipation||"none"),absenceReason=String(data.absenceReason||"").trim(),normalNotes=String(data.notes||"").trim(),notes=[absence?("欠席理由："+absenceReason):"",normalNotes?("連絡事項："+normalNotes):""].filter(Boolean).join("\n");
- if(!/^1139\\d{5}$/.test(id))throw new Error("生徒番号は1139で始まる9桁の半角数字で入力してください。");
+ if(!/^1139\d{5}$/.test(id))throw new Error("生徒番号は1139で始まる9桁の半角数字で入力してください。");
  if(!name)throw new Error("生徒氏名を入力してください。");if(!isValidEmail_(email))throw new Error("メールアドレスの形式が正しくありません。");
  if(!["春期講習","夏期講習","冬期講習"].includes(type))throw new Error("講習種別を選択してください。");if(!COURSE_GRADE_KEYS.includes(grade))throw new Error("学年区分を選択してください。");
  if(!subjects.every(s=>["英語","国語","数学","理科","社会","QUREO初級","QUREO中級"].includes(s))||new Set(subjects).size!==subjects.length||subjects.includes("QUREO初級")&&subjects.includes("QUREO中級"))throw new Error("受講科目を正しく選択してください。");
@@ -1973,7 +1973,7 @@ function submitCourseApplication_(data){
  if(absence){if(subjects.length||normalSet||qureoSet)throw new Error("欠席登録では科目・セット数を選択できません。");if(!absenceReason)throw new Error("欠席理由を入力してください。");if(slots.length)throw new Error("0セットの欠席登録ではコマを選択できません。");}
  else{
   if(!subjects.length)throw new Error("受講科目を1つ以上選択してください。");
-  const validSet=(value)=>value==="通い放題"||/^\\d+$/.test(value)&&Number(value)>=1&&Number(value)<=season.numericSets;
+  const validSet=(value)=>value==="通い放題"||/^\d+$/.test(value)&&Number(value)>=1&&Number(value)<=season.numericSets;
   if(normalSubjects.length&&!validSet(normalSet))throw new Error("通常教科のセット数を選択してください。");
   if(!normalSubjects.length&&normalSet)throw new Error("通常教科を選択していない場合、通常教科のセット数は不要です。");
   if(qureoSubject&&!validSet(qureoSet))throw new Error("QUREOのセット数を選択してください。");
