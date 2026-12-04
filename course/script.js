@@ -34,6 +34,8 @@ function updateSetMode(){
  $("subjectSelection").classList.toggle("hidden",!hasPositiveSet);
  if(isAbsence)$("subjects").querySelectorAll("input:checked").forEach(x=>x.checked=false);
  $("slotDays").classList.toggle("hidden",isAbsence);
+ $("slotSection").classList.toggle("hidden",isAbsence);
+ $("priceSection").classList.toggle("hidden",isAbsence);
  $("slotsCount").classList.toggle("hidden",isAbsence);
  $("slotsError").classList.toggle("hidden",isAbsence);
  $("absenceReasonWrap").classList.toggle("hidden",!isAbsence);
