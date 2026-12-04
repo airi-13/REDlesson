@@ -27,7 +27,11 @@
       </ul>
       <h3>合宿について</h3>
       <ul>
-        <li>合宿の日程は、参加者の状況に応じて変更になる可能性があります。</li>
+        <li>合宿では、通常授業とは別にまとまった時間を確保し、5教科の復習・演習に取り組みます。</li>
+        <li>実施日は講習ごとに異なり、申請フォームで日程を確認して参加日を選択してください。</li>
+        <li>実施時間は各日13:30～20:10です。</li>
+        <li>参加する日程にチェックを入れてください。初期状態では設定された全日程が選択されています。</li>
+        <li>合宿の日程・内容は、参加者の状況に応じて変更になる場合があります。</li>
       </ul>
       <p class="camp-targets" style="font-size:13px; margin-left:2em; line-height:1.8;">中3：原則参加必須<br>
       その他学年：苦手科目がある場合は基本的に参加推奨<br>
@@ -61,16 +65,19 @@
         </div>
       </div>
       <div class="course-subsection">
-        <h3>受講コマ登録</h3><p class="help">講習期間中の全日程を表示します。1コマは連続する40分枠2つ（80分）です。必要コマ数以上を選択してください。</p>
+        <h3>受講コマ登録</h3><p class="help">①～⑤の枠から、連続する2枠を選択すると1コマ（80分）になります。必要コマ数に達すると、それ以上は選択できません。</p>
         <div class="slot-legend">① 15:00～15:40　② 15:45～16:25　③ 16:30～17:10　④ 17:15～17:55　⑤ 18:00～18:40</div>
         <div id="slotDays" class="slot-days"></div><p id="slotsCount" class="info-panel">選択：0コマ</p><p id="slotsError" class="error"></p>
         <div id="absenceReasonWrap" class="field hidden"><label for="absenceReason">欠席理由 <span class="required">必須</span></label><textarea id="absenceReason" rows="3" placeholder="欠席する理由を入力してください"></textarea><p id="absenceReasonError" class="error"></p></div>
       </div>
     </section>
     <section class="card course-block" id="campSection"><div class="section-heading"><h2>合宿</h2></div><p class="help">参加する日程にチェックを入れてください。初期状態では全日程にチェックが入っています。参加しない日程はチェックを外してください。</p><div id="campDays" class="camp-days"><p class="muted">合宿日程は設定されていません。</p></div><p id="campPriceDisplay" class="info-panel"></p></section>
-    <section class="card course-block">
-      <div class="section-heading"><h2>料金と確認</h2></div><div id="priceDisplay" class="info-panel">講習を選択すると料金案内が表示されます。</div>
-      
+    <section class="card course-block" id="priceSection">
+      <div class="section-heading"><h2>料金案内</h2></div>
+      <div id="priceDisplay" class="info-panel">講習を選択すると料金案内が表示されます。</div>
+    </section>
+    <section class="card course-block" id="contactSection">
+      <div class="section-heading"><h2>連絡事項</h2></div>
       <div data-common-block="other"></div>
     </section>
     <div class="buttons"><button id="confirmButton" class="primary-button" type="submit" disabled>入力内容を確認する</button></div>
@@ -84,5 +91,5 @@
   <footer>© RED天王台教室</footer>
 </main>
 <script src="../common.js?v=20261011-1"></script>
-<script src="./script.js?v=20261204-2"></script>
+<script src="./script.js?v=20261204-4"></script>
 </body></html>
