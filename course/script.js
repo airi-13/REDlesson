@@ -163,6 +163,7 @@ async function init(){
  const ranked=courses.map(c=>({course:c,active:c.ranges.some(r=>r.startDate<=todayKey&&r.endDate>=todayKey),next:c.ranges.map(r=>r.startDate).filter(d=>d>=todayKey).sort()[0]||"",latest:c.ranges.map(r=>r.endDate).sort().reverse()[0]||""}));
  ranked.sort((a,b)=>Number(b.active)-Number(a.active)||(a.next&&b.next?a.next.localeCompare(b.next):a.next?-1:b.next?1:b.latest.localeCompare(a.latest)));
  current=ranked[0].course;$("courseType").value=current.type;$("courseTypeDisplay").textContent=current.type;
+ renderCourse();
  load.classList.add("hidden");ruleIntro.classList.remove("hidden");
  }catch(e){load.textContent=e.message||"講習情報を取得できませんでした。";}
 }
