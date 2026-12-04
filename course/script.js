@@ -32,27 +32,6 @@ function updatePriceDisplay(){
  display.innerHTML=parts.join("<div class='price-separator'></div>")+"<p><strong>講習料金合計："+priceTotal().toLocaleString("ja-JP")+"円</strong></p>";
 }
 function hasQureoSubject(){return selectedSubjects().some(x=>x==="QUREO初級"||x==="QUREO中級");}
-function updatePriceDisplay(){
- const display=$("priceDisplay"),grade=$("grade").value,priceKey=priceGradeKey(),setKey=$("setCount").value;
- if(!current||!grade||!setKey||setKey==="0"){
-  display.innerHTML="";
-  return;
- }
- const keys=Object.keys(current.prices||{}).filter(x=>x!=="0").sort((x,y)=>{
-  if(x==="通い放題")return 1;
-  if(y==="通い放題")return -1;
-  return Number(x)-Number(y);
- });
- const rows=keys.map(key=>{
-  const row=current.prices[key]||{};
-  const amount=Number(row[priceKey]||0);
-  const label=key==="通い放題"?"通い放題":key+"セット";
-  const selected=key===setKey?" class='selected-price-row'":"";
-  return "<tr"+selected+"><th>"+label+"</th><td>"+(amount?amount.toLocaleString("ja-JP")+"円":"－")+"</td></tr>";
- }).join("");
- display.innerHTML="<strong>"+esc(priceKey)+" 料金</strong><div class='table-wrap'><table class='course-price-table'><thead><tr><th>セット回数</th><th>料金</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
-}
-
 function renderSetOptions(){
  const counts=current?current.availableSetCounts||[]:[];
  const options='<option value="">選択してください</option>'+counts.map(k=>'<option value="'+esc(k)+'">'+(k==="通い放題"?"通い放題":k+"セット")+'</option>').join("");
