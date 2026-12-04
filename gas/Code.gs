@@ -1814,9 +1814,10 @@ function setupCourseSpreadsheet(){
  const ss=getCourseSpreadsheet_();
  let sh=ss.getSheetByName(COURSE_CONFIG_SHEET);
  const saved={};
- const oldBases=[1,19,37];
- const isCurrentLayout=!!sh&&COURSE_SEASON_CONFIG.every((season,i)=>{
-  const h=sh.getRange(oldBases[i]+1,1,1,8).getDisplayValues()[0];
+ const oldBases=COURSE_SEASON_CONFIG.map(season=>season.baseRow);
+ const isCurrentLayout=!!sh&&COURSE_SEASON_CONFIG.every(season=>{
+  const b=season.baseRow;
+  const h=sh.getRange(b+1,1,1,8).getDisplayValues()[0];
   return h.join("|")==="受付状態|前半開始日|前半終了日|後半開始日|後半終了日|合宿1日目|合宿2日目|合宿3日目";
  });
  if(isCurrentLayout){
