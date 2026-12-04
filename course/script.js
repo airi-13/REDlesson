@@ -21,16 +21,18 @@ function updatePriceDisplay(){
 }
 function renderSetOptions(){
  const select=$("setCount"),previous=select.value,grade=$("grade").value;
- const subjectCount=selectedSubjects().length;
  const counts=["0",...(current&&current.availableSetCounts||[]).filter(key=>{
-  const available=grade?Number((current.prices[String(key)]||{})[grade]||0)>0:grades.some(g=>Number((current.prices[String(key)]||{})[g]||0)>0);
-  return available&&(key==="通い放題"||Number(key)>=subjectCount);
+  return grade?Number((current.prices[String(key)]||{})[grade]||0)>0:grades.some(g=>Number((current.prices[String(key)]||{})[g]||0)>0);
  })];
  select.innerHTML='<option value="">選択してください</option>'+counts.map(key=>'<option value="'+esc(key)+'">'+(key==="通い放題"?"通い放題":key==="0"?"0セット":key+"セット")+'</option>').join("");
  if(counts.includes(previous))select.value=previous;else select.value="";
 }
 function updateSetMode(){
- const isAbsence=$("setCount").value==="0";
+ const setKey=$("setCount").value;
+ const isAbsence=setKey==="0";
+ const hasPositiveSet=!!setKey&&!isAbsence;
+ $("subjectSelection").classList.toggle("hidden",!hasPositiveSet);
+ if(isAbsence)$("subjects").querySelectorAll("input:checked").forEach(x=>x.checked=false);
  $("slotDays").classList.toggle("hidden",isAbsence);
  $("slotsCount").classList.toggle("hidden",isAbsence);
  $("slotsError").classList.toggle("hidden",isAbsence);
@@ -74,8 +76,9 @@ function validate(){
  const needed=required(),chosen=selectedSlots().length;
  const unlimited=$("setCount").value==="通い放題",setKey=$("setCount").value;
  const absence=setKey==="0";
- const enoughSets=absence||unlimited||(!!setKey&&Number(setKey)>=selectedSubjects().length);
  updateSetMode();
+ const subjectCount=selectedSubjects().length;
+ const enoughSets=absence||unlimited||(!!setKey&&Number(setKey)>=subjectCount);
  const absenceReason=$("absenceReason").value.trim();
  $("minimumCount").textContent=absence?"0セット：講習コマの登録は不要です。欠席理由を入力してください。":unlimited?"通い放題：最低必要コマ数の指定はありません。希望する授業コマを登録してください。":needed?"最低必要コマ数："+needed+"コマ（"+setKey+"セット×"+current.lessonsPerSet+"回）":"受講科目数以上のセット数を選択すると必要コマ数が表示されます。";
  $("setCountError").textContent=setKey&&!enoughSets?"選択科目数（"+selectedSubjects().length+"科目）以上のセット数を選択してください。":"";
@@ -85,13 +88,13 @@ function validate(){
  $("emailError").textContent=email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?"":"メールアドレスを正しく入力してください。";
  $("courseTypeError").textContent=current?"":"講習種別を選択してください。";
  $("gradeError").textContent=grade?"":"学年区分を選択してください。";
- $("subjectsError").textContent=selectedSubjects().length?"":"受講科目を1つ以上選択してください。";
+ $("subjectsError").textContent=!absence&&setKey&&selectedSubjects().length===0?"受講する科目を1つ以上選択してください。":"";
  $("absenceReasonError").textContent=absence&&!absenceReason?"欠席理由を入力してください。":"";
  $("slotsError").textContent=!absence&&!unlimited&&needed&&chosen<needed?"あと"+(needed-chosen)+"コマ選択してください。":"";
  const price=Number(current&&current.prices&&current.prices[setKey]&&current.prices[setKey][grade]||0);
  const priceValid=absence?true:price>0;
  const campMode=selectedCampParticipation(),q=grade==="QUREO初級"||grade==="QUREO中級",campN=selectedCampDates().length,campKey=campMode==="one_day"?"1日参加":campMode==="all_days"?"全日参加":"",campFee=campKey?Number((current&&current.campPrices&&current.campPrices[campKey]||{})[grade]||0):0,campValid=q||!current||!current.campDates.length||campMode==="none"||(campMode!=="invalid"&&campFee>0);updateCampPrice();
- const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&!!setKey&&priceValid&&selectedSubjects().length>0&&enoughSets&&campValid&&(absence?!!absenceReason:unlimited||needed>0&&chosen>=needed);
+ const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&!!setKey&&priceValid&&(absence||selectedSubjects().length>0)&&enoughSets&&campValid&&(absence?!!absenceReason:unlimited||needed>0&&chosen>=needed);
  $("confirmButton").disabled=!ok;
  return ok;
 }
@@ -123,7 +126,7 @@ ruleAcknowledged.addEventListener("change",()=>{ruleConfirm.disabled=!ruleAcknow
 ruleConfirm.addEventListener("click",()=>{if(!ruleAcknowledged.checked)return;ruleIntro.classList.add("hidden");form.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});});
 $("grade").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();const q=$("grade").value==="QUREO初級"||$("grade").value==="QUREO中級";$("campSection").classList.toggle("hidden",q||!current||!current.campDates.length);updateCampSelection();validate();});
 $("campDays").addEventListener("change",()=>{updateCampPrice();validate();});
-$("subjects").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();validate();});$("setCount").addEventListener("change",()=>{updatePriceDisplay();updateSetMode();validate();});
+$("subjects").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();validate();});$("setCount").addEventListener("change",()=>{if($("setCount").value==="0")$("subjects").querySelectorAll("input:checked").forEach(x=>x.checked=false);updatePriceDisplay();updateSetMode();validate();});
 form.addEventListener("input",validate);form.addEventListener("change",validate);
 form.addEventListener("submit",e=>{e.preventDefault();if(validate())showConfirm();});
 $("backButton").addEventListener("click",()=>{$("confirmation").classList.add("hidden");form.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});});
