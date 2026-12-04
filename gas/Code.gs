@@ -1966,7 +1966,7 @@ function submitCourseApplication_(data){
  if(!/^1139\d{5}$/.test(id))throw new Error("生徒番号は1139で始まる9桁の半角数字で入力してください。");
  if(!name)throw new Error("生徒氏名を入力してください。");if(!isValidEmail_(email))throw new Error("メールアドレスの形式が正しくありません。");
  if(!["春期講習","夏期講習","冬期講習"].includes(type))throw new Error("講習種別を選択してください。");if(!COURSE_GRADE_KEYS.includes(grade))throw new Error("学年区分を選択してください。");
- if(!subjects.length||!subjects.every(s=>["英語","国語","数学","理科","社会"].includes(s))||new Set(subjects).size!==subjects.length)throw new Error("受講科目を正しく選択してください。");
+ if(!subjects.length||!subjects.every(s=>["英語","国語","数学","理科","社会","QUREO初級","QUREO中級"].includes(s))||new Set(subjects).size!==subjects.length||subjects.includes("QUREO初級")&&subjects.includes("QUREO中級"))throw new Error("受講科目を正しく選択してください。");
  const season=COURSE_SEASON_CONFIG.find(x=>x.type===type);if(!season)throw new Error("講習種別を確認してください。");
  if(!unlimited&&(!Number.isInteger(sets)||sets<0||sets>season.numericSets))throw new Error("セット数を選択してください。");
  if(absence&&!absenceReason)throw new Error("欠席理由を入力してください。");
@@ -1976,7 +1976,7 @@ function submitCourseApplication_(data){
  const min=unlimited||absence?0:sets*season.lessonsPerSet,pairs=["①②","②③","③④","④⑤"],seen=new Set(),norm=[];
  slots.forEach(x=>{const date=String(x.date||""),pair=String(x.pair||"");if(!conf.dates.includes(date)||!pairs.includes(pair))throw new Error("選択した講習日程・コマを確認してください。");if(seen.has(date+"|"+pair))throw new Error("同じコマが重複しています。");seen.add(date+"|"+pair);const occupied=pair.split("").map(n=>date+"|"+n);if(occupied.some(k=>norm.some(y=>y.occupied.includes(k))))throw new Error("同じ時間帯を重複して選択できません。");norm.push({date,pair,occupied});});
  if(!absence&&norm.length<min)throw new Error("必要コマ数が不足しています。セット数×1セットの授業回数（"+season.lessonsPerSet+"回）の"+min+"コマ以上を登録してください。");
- const isQureo=grade==="QUREO初級"||grade==="QUREO中級";
+ const qureoSubjects=subjects.filter(s=>s==="QUREO初級"||s==="QUREO中級"),isQureo=qureoSubjects.length>0,priceGrade=isQureo?qureoSubjects[0]:grade;
  if(!["none","one_day","all_days"].includes(campParticipation))throw new Error("合宿参加区分を確認してください。");
  if(isQureo&&(campParticipation!=="none"||camp.length))throw new Error("QUREOは合宿対象外です。");
  if(!conf.campDates.length&&(campParticipation!=="none"||camp.length))throw new Error("合宿日程が設定されていません。");
@@ -1984,7 +1984,7 @@ function submitCourseApplication_(data){
  if(campParticipation==="none"&&camp.length)throw new Error("合宿不参加の場合、参加日は選択できません。");
  if(campParticipation==="one_day"&&camp.length!==1)throw new Error("1日参加は参加日を1日だけ選択してください。");
  if(campParticipation==="all_days"&&(camp.length!==conf.campDates.length||conf.campDates.some(x=>!camp.includes(x))))throw new Error("全日参加は設定された全日程を選択してください。");
- const total=absence?0:Number((conf.prices[setValue]||{})[grade]||0);if(!absence&&!total)throw new Error("選択した学年・セット回数の料金が設定されていません。");
+ const total=absence?0:Number((conf.prices[setValue]||{})[priceGrade]||0);if(!absence&&!total)throw new Error("選択した学年・セット回数の料金が設定されていません。");
  const campFee=isQureo||campParticipation==="none"?0:Number((conf.campPrices[campParticipation==="one_day"?"1日参加":"全日参加"]||{})[grade]||0);
  if(campParticipation!=="none"&&!campFee)throw new Error("選択した学年・合宿参加区分の料金が設定されていません。");
  const grandTotal=total+campFee;
