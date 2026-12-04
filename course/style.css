@@ -29,3 +29,5 @@
 
 /* 通常授業休止の重要案内 */
 .course-overview .important-notice{font-weight:800;text-decoration-line:underline;text-decoration-color:#e60012;text-decoration-thickness:2px;text-underline-offset:4px;}
+
+.course-price-table tr.selected-price-row th,.course-price-table tr.selected-price-row td{background:#ffe1e4;color:#a4000b;font-weight:800;border-top:2px solid #e60012;border-bottom:2px solid #e60012}
