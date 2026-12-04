@@ -25,7 +25,7 @@
 
 
 /* 合宿対象の案内は箇条書きにせず、対象別に整理して表示 */
-.course-overview>.camp-targets{margin:8px 0 0 1em;padding-left:0;line-height:1.8;font-size:13px;}
+.course-overview>.camp-targets{margin:8px 0 0 1em;line-height:1.8;font-size:13px;}.course-overview .camp-target-row{display:grid;grid-template-columns:6em 1em minmax(0,1fr);}
 
 /* 通常授業休止の重要案内 */
 .course-overview .important-notice{font-weight:800;text-decoration-line:underline;text-decoration-color:#e60012;text-decoration-thickness:2px;text-underline-offset:4px;}
