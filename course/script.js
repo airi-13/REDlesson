@@ -11,14 +11,26 @@ const fmt=s=>{const d=new Date(s+"T00:00:00");return d.getFullYear()+"年"+(d.ge
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function jsonp(url){return new Promise((resolve,reject)=>{const cb="courseConfig_"+Date.now();const script=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("講習情報を取得できませんでした。"));},12000);function cleanup(){clearTimeout(timer);script.remove();delete window[cb];}window[cb]=v=>{cleanup();resolve(v);};script.onerror=()=>{cleanup();reject(new Error("講習情報を取得できませんでした。"));};script.src=url+"&callback="+cb+"&_="+Date.now();document.head.appendChild(script);});}
 function updatePriceDisplay(){
- if(!current){$("priceDisplay").textContent="講習を選択すると料金案内が表示されます。";return;}
- const grade=$("grade").value,setKey=$("setCount").value,price=Number((current.prices[setKey]||{})[grade]||0);
- const keys=Object.keys(current.prices||{}).filter(x=>x!=="0").sort((x,y)=>{if(x==="通い放題")return 1;if(y==="通い放題")return -1;return Number(x)-Number(y);});
- const rows=keys.map(key=>{const row=current.prices[key]||{},label=key==="通い放題"?"通い放題":key+"セット";return "<tr><th>"+label+"</th>"+grades.map(g=>"<td>"+(Number(row[g]||0)?Number(row[g]).toLocaleString("ja-JP")+"円":"－")+"</td>").join("")+"</tr>";}).join("");
- const table="<div class='table-wrap'><table class='course-price-table'><thead><tr><th>セット回数</th>"+grades.map(g=>"<th>"+esc(g)+"</th>").join("")+"</tr></thead><tbody>"+rows+"</tbody></table></div>";
- const selected=grade&&setKey?(setKey==="0"?"<br><br><strong>"+esc(grade)+"／0セット（欠席登録）：0円</strong>":price?"<br><br><strong>"+esc(grade)+"／"+(setKey==="通い放題"?"通い放題":setKey+"セット")+"："+price.toLocaleString("ja-JP")+"円</strong>":"<br><br>この学年・セット回数の料金は未設定です。"):"<br><br>学年区分とセット数を選択すると該当料金が表示されます。";
- $("priceDisplay").innerHTML="<strong>"+esc(current.type)+" 料金表</strong>"+table+selected;
+ const display=$("priceDisplay"),grade=$("grade").value,setKey=$("setCount").value;
+ if(!current||!grade||!setKey||setKey==="0"){
+  display.innerHTML="";
+  return;
+ }
+ const keys=Object.keys(current.prices||{}).filter(x=>x!=="0").sort((x,y)=>{
+  if(x==="通い放題")return 1;
+  if(y==="通い放題")return -1;
+  return Number(x)-Number(y);
+ });
+ const rows=keys.map(key=>{
+  const row=current.prices[key]||{};
+  const amount=Number(row[grade]||0);
+  const label=key==="通い放題"?"通い放題":key+"セット";
+  const selected=key===setKey?" class='selected-price-row'":"";
+  return "<tr"+selected+"><th>"+label+"</th><td>"+(amount?amount.toLocaleString("ja-JP")+"円":"－")+"</td></tr>";
+ }).join("");
+ display.innerHTML="<strong>"+esc(grade)+" 料金</strong><div class='table-wrap'><table class='course-price-table'><thead><tr><th>セット回数</th><th>料金</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
 }
+
 function renderSetOptions(){
  const select=$("setCount"),previous=select.value,grade=$("grade").value;
  const counts=["0",...(current&&current.availableSetCounts||[]).filter(key=>{
