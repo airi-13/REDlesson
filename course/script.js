@@ -22,15 +22,27 @@ function priceTotal(){
  const q=qureoSubject()?setAmount(selectedSet("qureoSetCount"),qureoSubject()):0;
  return normal+q;
 }
+function renderIntroPriceTables(){
+ if(!current)return;
+ const priceKeys=Object.keys(current.prices||{}).filter(x=>x!=="0").sort((a,b)=>a==="通い放題"?1:b==="通い放題"?-1:Number(a)-Number(b));
+ const courseGrades=[...grades,"QUREO初級","QUREO中級"].filter(g=>priceKeys.some(k=>current.prices[k]&&current.prices[k][g]!==undefined));
+ const makeTable=(rows,columns,getValue,firstLabel)=>"<div class='table-wrap'><table class='course-price-table'><thead><tr><th>"+firstLabel+"</th>"+columns.map(g=>"<th>"+esc(g)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(row=>"<tr><th>"+esc(row.label)+"</th>"+columns.map(g=>{const n=Number(getValue(row.key,g)||0);return "<td>"+(n?n.toLocaleString("ja-JP")+"円":"－")+"</td>";}).join("")+"</tr>").join("")+"</tbody></table></div>";
+ const courseRows=priceKeys.map(k=>({key:k,label:k==="通い放題"?"通い放題":k+"セット"}));
+ $("ruleCoursePriceTable").innerHTML=courseRows.length&&courseGrades.length?makeTable(courseRows,courseGrades,(k,g)=>current.prices[k]&&current.prices[k][g],"セット数"):"<p class='muted'>講習料金は現在設定されていません。</p>";
+ const campKeys=["1日参加","全日参加"].filter(k=>current.campPrices&&current.campPrices[k]);
+ const campGrades=grades.filter(g=>campKeys.some(k=>current.campPrices[k]&&current.campPrices[k][g]!==undefined));
+ $("ruleCampPriceTable").innerHTML=campKeys.length&&campGrades.length?makeTable(campKeys.map(k=>({key:k,label:k})),campGrades,(k,g)=>current.campPrices[k]&&current.campPrices[k][g],"参加区分"):"<p class='muted'>合宿料金は現在設定されていません。</p>";
+}
+function campFeeAmount(){
+ if(!current||!$("grade").value)return 0;
+ const mode=selectedCampParticipation(),key=mode==="one_day"?"1日参加":mode==="all_days"?"全日参加":"";
+ return key?Number((current.campPrices&&current.campPrices[key]||{})[$("grade").value]||0):0;
+}
 function updatePriceDisplay(){
- const display=$("priceDisplay"),grade=$("grade").value,normal=normalSubjects(),q=qureoSubject();
- if(!current||!grade||(!normal.length&&!q)){display.innerHTML="";return;}
- const keys=Object.keys(current.prices||{}).filter(x=>x!=="0").sort((x,y)=>x==="通い放題"?1:y==="通い放題"?-1:Number(x)-Number(y));
- const table=(key,selected)=>"<strong>"+esc(key)+" 料金</strong><div class='table-wrap'><table class='course-price-table'><thead><tr><th>セット回数</th><th>料金</th></tr></thead><tbody>"+keys.map(k=>{const amount=setAmount(k,key),label=k==="通い放題"?"通い放題":k+"セット";return "<tr"+(k===selected?" class='selected-price-row'":"")+"><th>"+label+"</th><td>"+(amount?amount.toLocaleString("ja-JP")+"円":"－")+"</td></tr>";}).join("")+"</tbody></table></div>";
- const parts=[];
- if(normal.length)parts.push(table(grade,selectedSet("normalSetCount")));
- if(q)parts.push(table(q,selectedSet("qureoSetCount")));
- display.innerHTML=parts.join("<div class='price-separator'></div>")+"<p><strong>講習料金合計："+priceTotal().toLocaleString("ja-JP")+"円</strong></p>";
+ const display=$("priceDisplay");
+ if(!current||!$("grade").value){display.textContent="学年・科目・セット数を選択すると、講習料金と合宿料金の合計が表示されます。";return;}
+ const total=priceTotal()+campFeeAmount();
+ display.innerHTML="<strong>講習料金＋合宿料金の合計："+total.toLocaleString("ja-JP")+"円</strong>";
 }
 function hasQureoSubject(){return selectedSubjects().some(x=>x==="QUREO初級"||x==="QUREO中級");}
 function renderSetOptions(){
@@ -102,11 +114,7 @@ function selectedCampParticipation(){
 }
 function updateCampSelection(){updateCampPrice();}
 function updateCampPrice(){
- if(!current)return;
- const grade=$("grade").value,count=selectedCampDates().length,total=current.campDates.length,mode=selectedCampParticipation();
- const key=mode==="one_day"?"1日参加":mode==="all_days"?"全日参加":"";
- const amount=key?Number((current.campPrices&&current.campPrices[key]||{})[grade]||0):0;
- $("campPriceDisplay").textContent=!count?"合宿不参加":mode==="invalid"?"参加日が一部のみ選択されています。1日参加（1日だけ）または全日参加（すべて）を選択してください。":key+"："+(amount?amount.toLocaleString("ja-JP")+"円":"料金未設定");
+ updatePriceDisplay();
 }
 function required(){
  const n=selectedSet("normalSetCount"),q=selectedSet("qureoSetCount");
@@ -169,7 +177,8 @@ async function init(){
  const ranked=courses.map(c=>({course:c,active:c.ranges.some(r=>r.startDate<=todayKey&&r.endDate>=todayKey),next:c.ranges.map(r=>r.startDate).filter(d=>d>=todayKey).sort()[0]||"",latest:c.ranges.map(r=>r.endDate).sort().reverse()[0]||""}));
  ranked.sort((a,b)=>Number(b.active)-Number(a.active)||(a.next&&b.next?a.next.localeCompare(b.next):a.next?-1:b.next?1:b.latest.localeCompare(a.latest)));
  current=ranked[0].course;$("courseType").value=current.type;$("courseTypeDisplay").textContent=current.type;
- renderCourse();
+ renderIntroPriceTables();
+  renderCourse();
  load.classList.add("hidden");ruleIntro.classList.remove("hidden");
  }catch(e){load.textContent=e.message||"講習情報を取得できませんでした。";}
 }
