@@ -90,6 +90,9 @@
     });
   }
 
+  // ページ側スクリプトが共通入力欄を参照する前に生成しておく
+  renderCommonFormBlocks();
+
   function renderSiteHeader(){
     const placeholder=document.querySelector("[data-site-header]");
     if(!placeholder || placeholder.dataset.rendered==="1") return;
