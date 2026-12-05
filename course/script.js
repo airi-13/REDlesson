@@ -11,6 +11,9 @@ const fmt=s=>{const d=new Date(s+"T00:00:00");return d.getFullYear()+"年"+(d.ge
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function jsonp(url){return new Promise((resolve,reject)=>{const cb="courseConfig_"+Date.now();const script=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("講習情報を取得できませんでした。"));},12000);function cleanup(){clearTimeout(timer);script.remove();delete window[cb];}window[cb]=v=>{cleanup();resolve(v);};script.onerror=()=>{cleanup();reject(new Error("講習情報を取得できませんでした。"));};script.src=url+"&callback="+cb+"&_="+Date.now();document.head.appendChild(script);});}
 function priceGradeKey(){return $("grade").value;}
+function updateGradeLessonNotice(){
+ $("gradeLessonNotice").classList.toggle("hidden", $("grade").value!=="小4以下");
+}
 function normalSubjects(){return selectedSubjects().filter(x=>!x.startsWith("QUREO"));}
 function qureoSubject(){return selectedSubjects().find(x=>x==="QUREO初級"||x==="QUREO中級")||"";}
 function hasQureoSubject(){return !!qureoSubject();}
@@ -197,7 +200,7 @@ async function init(){
 
 ruleAcknowledged.addEventListener("change",()=>{ruleConfirm.disabled=!ruleAcknowledged.checked;});
 ruleConfirm.addEventListener("click",()=>{if(!ruleAcknowledged.checked)return;ruleIntro.classList.add("hidden");form.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});});
-$("grade").addEventListener("change",()=>{renderSetOptions();updatePriceDisplay();$("campSection").classList.toggle("hidden",!current||!current.campDates.length);updateCampSelection();validate();});
+$("grade").addEventListener("change",()=>{updateGradeLessonNotice();renderSetOptions();updatePriceDisplay();$("campSection").classList.toggle("hidden",!current||!current.campDates.length);updateCampSelection();validate();});
 $("campDays").addEventListener("change",()=>{updateCampPrice();validate();});
 $("subjects").addEventListener("change",()=>{const qChecks=[...$("subjects").querySelectorAll("input:checked")].filter(x=>x.value==="QUREO初級"||x.value==="QUREO中級");if(qChecks.length>1){qChecks.slice(0,-1).forEach(x=>x.checked=false);alert("QUREOは初級・中級のどちらか一方を選択してください。");}renderSetOptions();updateSetMode();updatePriceDisplay();$("campSection").classList.toggle("hidden",!current||!current.campDates.length);updateCampSelection();validate();});
 ["normalSetCount","qureoSetCount"].forEach(id=>$(id).addEventListener("change",()=>{updatePriceDisplay();validate();}));
