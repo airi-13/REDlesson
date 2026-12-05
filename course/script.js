@@ -45,7 +45,7 @@ function updatePriceDisplay(){
  const display=$("priceDisplay");
  if(!current||!$("grade").value){display.textContent="学年・科目・セット数を選択すると料金が表示されます。";return;}
  const courseFee=priceTotal(),campFee=campFeeAmount(),total=courseFee+campFee;
- display.innerHTML="<p>講習料金："+courseFee.toLocaleString("ja-JP")+"円</p><p>合宿料金："+campFee.toLocaleString("ja-JP")+"円</p><p><strong>"+current.type+"の合計料金："+total.toLocaleString("ja-JP")+"円</strong></p>";
+ display.innerHTML="<strong>"+current.type+"の合計料金："+total.toLocaleString("ja-JP")+"円</strong>";
 }
 function hasQureoSubject(){return selectedSubjects().some(x=>x==="QUREO初級"||x==="QUREO中級");}
 function renderSetOptions(){
@@ -158,11 +158,12 @@ function validate(){
  $("subjectsError").textContent=!absence&&!normal.length&&!q?"受講する科目を1つ以上選択してください。":"";
  $("absenceReasonError").textContent=absence&&!absenceReason?"欠席理由を入力してください。":"";
  $("additionalTextPurchaseError").textContent=!absence&&!additionalTextPurchase?"追加テキストの購入有無を選択してください。":"";
+ $("priceAcknowledgedError").textContent=!$("priceAcknowledged").checked?"合計料金を確認してください。":"";
  $("slotsError").textContent=absence?"":!normalEnough||!qureoEnough?"セット数を追加してください。":!slotPairsValid?"1コマは連続する2枠を選択してください。":!unlimited&&needed&&chosen>needed?"選択コマ数が必要コマ数を超えています。":needed&&chosen<needed?"あと"+Math.max(0,needed*2-rawChosen)+"枠選択してください。":"";
  const priceValid=absence||(normalValid&&qureoValid&&normalEnough&&qureoEnough&&priceTotal()>0);
  const campMode=selectedCampParticipation(),campKey=campMode==="one_day"?"1日参加":campMode==="all_days"?"全日参加":"",campFee=campKey?Number((current&&current.campPrices&&current.campPrices[campKey]||{})[grade]||0):0,campValid=!current||!current.campDates.length||campMode==="none"||(campMode!=="invalid"&&campFee>0);
  updateCampPrice();
- const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&(absence||!!additionalTextPurchase)&&priceValid&&(absence?!!absenceReason:slotPairsValid&&chosen>=needed&&(unlimited||needed>0&&chosen===needed))&&campValid;
+ const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&$("priceAcknowledged").checked&&(absence||!!additionalTextPurchase)&&priceValid&&(absence?!!absenceReason:slotPairsValid&&chosen>=needed&&(unlimited||needed>0&&chosen===needed))&&campValid;
  $("confirmButton").disabled=!ok;
  return ok;
 }
@@ -175,7 +176,7 @@ function showConfirm(){
  const d=collect(),camp=d.campParticipation==="none"?"不参加":(d.campParticipation==="one_day"?"1日参加":"全日参加")+"："+d.campDates.map(x=>fmt(x)).join("、");
  const campKey=d.campParticipation==="one_day"?"1日参加":d.campParticipation==="all_days"?"全日参加":"",campFee=campKey?Number((current.campPrices&&current.campPrices[campKey]||{})[d.grade]||0):0;
  const absence=d.setCount==="0",normalSet=d.normalSetCount||"未選択",qureoSet=d.qureoSetCount||"未選択",needed=required();
- const rows=[["生徒番号",d.studentId],["生徒氏名",d.studentName],["講習種別",d.courseType],["講習日程",current.ranges.map(r=>r.label+"："+fmt(r.startDate)+"～"+fmt(r.endDate)).join("／")],["学年区分",d.grade],["受講科目",d.subjects.join("、")||"なし"],["通常教科セット数",normalSubjects().length?(normalSet==="通い放題"?"通い放題":normalSet+"セット"):"対象なし"],["QUREOセット数",qureoSubject()?(qureoSet==="通い放題"?"通い放題":qureoSet+"セット"):"対象なし"],["最低必要コマ数",absence?"欠席登録":hasUnlimitedSet()?"通い放題を含むため指定なし":needed+"コマ"],...(absence?[["欠席理由",d.absenceReason]]:[["登録コマ",d.slots.map(x=>fmt(x.date)+" "+x.pair).join("／")||"登録なし"]]),["合宿参加",camp],["講習料金",d.totalPrice.toLocaleString("ja-JP")+"円"],["合宿料金",campFee.toLocaleString("ja-JP")+"円"],[d.courseType+"の合計料金",(d.totalPrice+campFee).toLocaleString("ja-JP")+"円"],["追加テキストの購入",d.additionalTextPurchase],["連絡事項",d.notes||"なし"],["メールアドレス",d.email]];
+ const rows=[["生徒番号",d.studentId],["生徒氏名",d.studentName],["講習種別",d.courseType],["講習日程",current.ranges.map(r=>r.label+"："+fmt(r.startDate)+"～"+fmt(r.endDate)).join("／")],["学年区分",d.grade],["受講科目",d.subjects.join("、")||"なし"],["通常教科セット数",normalSubjects().length?(normalSet==="通い放題"?"通い放題":normalSet+"セット"):"対象なし"],["QUREOセット数",qureoSubject()?(qureoSet==="通い放題"?"通い放題":qureoSet+"セット"):"対象なし"],["最低必要コマ数",absence?"欠席登録":hasUnlimitedSet()?"通い放題を含むため指定なし":needed+"コマ"],...(absence?[["欠席理由",d.absenceReason]]:[["登録コマ",d.slots.map(x=>fmt(x.date)+" "+x.pair).join("／")||"登録なし"]]),["合宿参加",camp],[d.courseType+"の合計料金",(d.totalPrice+campFee).toLocaleString("ja-JP")+"円"],["追加テキストの購入",d.additionalTextPurchase],["連絡事項",d.notes||"なし"],["メールアドレス",d.email]];
  $("confirmationItems").innerHTML=rows.map(([k,v])=>"<div class='confirmation-item'><div class='confirmation-label'>"+esc(k)+"</div><div class='confirmation-value'>"+esc(v)+"</div></div>").join("");
  form.classList.add("hidden");$("confirmation").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
 }
