@@ -47,8 +47,15 @@ function updatePriceDisplay(){
 function hasQureoSubject(){return selectedSubjects().some(x=>x==="QUREO初級"||x==="QUREO中級");}
 function renderSetOptions(){
  const counts=current?current.availableSetCounts||[]:[];
- const options='<option value="">選択してください</option>'+counts.map(k=>'<option value="'+esc(k)+'">'+(k==="通い放題"?"通い放題":k+"セット")+'</option>').join("");
- ["normalSetCount","qureoSetCount"].forEach(id=>{const el=$(id),prev=el.value;el.innerHTML=options;if(counts.includes(prev))el.value=prev;});
+ const normalMin=normalSubjects().length;
+ const normalCounts=counts.filter(k=>k==="通い放題"||Number(k)>=normalMin);
+ const optionsFor=list=>'<option value="">選択してください</option>'+list.map(k=>'<option value="'+esc(k)+'">'+(k==="通い放題"?"通い放題":k+"セット")+'</option>').join("");
+ const normalEl=$("normalSetCount"),normalPrev=normalEl.value;
+ normalEl.innerHTML=optionsFor(normalCounts);
+ if(normalCounts.includes(normalPrev))normalEl.value=normalPrev;
+ const qureoEl=$("qureoSetCount"),qureoPrev=qureoEl.value;
+ qureoEl.innerHTML=optionsFor(counts);
+ if(counts.includes(qureoPrev))qureoEl.value=qureoPrev;
 }
 function updateSetMode(){
  const normal=normalSubjects().length>0,q=!!qureoSubject(),absence=!normal&&!q&&$("setCount").value==="0";
@@ -125,7 +132,7 @@ function validate(){
  const id=$("studentId").value.trim(),name=$("studentName").value.trim(),email=$("email").value.trim(),grade=$("grade").value;
  updateSetMode();
  const normal=normalSubjects(),q=qureoSubject(),absence=!normal.length&&!q&&$("setCount").value==="0";
- const normalSet=selectedSet("normalSetCount"),qureoSet=selectedSet("qureoSetCount"),normalValid=!normal.length||!!normalSet&&setAmount(normalSet,grade)>0,qureoValid=!q||!!qureoSet&&setAmount(qureoSet,q)>0;
+ const normalSet=selectedSet("normalSetCount"),qureoSet=selectedSet("qureoSetCount"),normalValid=!normal.length||!!normalSet&&(normalSet==="通い放題"||Number(normalSet)>=normal.length)&&setAmount(normalSet,grade)>0,qureoValid=!q||!!qureoSet&&setAmount(qureoSet,q)>0;
  const normalEnough=!normal.length||isUnlimited(normalSet)||Number(normalSet)>=normal.length;
  const qureoEnough=!q||isUnlimited(qureoSet)||Number(qureoSet)>=1;
  const needed=required(),chosen=selectedSlots().length,rawChosen=selectedSlotInputs().length,slotPairsValid=slotSelectionIsValid(),unlimited=hasUnlimitedSet();
