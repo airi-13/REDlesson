@@ -1827,6 +1827,7 @@ function setupCourseSpreadsheet(){
     status:sh.getRange(b+2,1).getValue()||"受付停止",
     dates:sh.getRange(b+2,2,1,4).getValues()[0],
     campDates:sh.getRange(b+2,6,1,3).getValues()[0],
+    campTimes:sh.getRange(b+2,9,1,4).getValues()[0],
     prices:sh.getRange(b+5,1,season.numericSets+1,8).getValues(),
     campPrices:sh.getRange(b+12,1,2,6).getValues()
    };
@@ -1848,8 +1849,8 @@ function setupCourseSpreadsheet(){
   const priceStart=b+5,priceRows=season.numericSets+1;
   const campHeaderRow=priceStart+priceRows,campDataRow=campHeaderRow+1;
   sh.getRange(b,1).setValue(season.title);
-  sh.getRange(b+1,1,1,8).setValues([["受付状態","前半開始日","前半終了日","後半開始日","後半終了日","合宿1日目","合宿2日目","合宿3日目"]]);
-  sh.getRange(b+2,1,1,8).setValues([[old.status||"受付停止",...(old.dates||["","","",""]),...(old.campDates||["","",""])]]);
+  sh.getRange(b+1,1,1,12).setValues([["受付状態","前半開始日","前半終了日","後半開始日","後半終了日","合宿1日目","合宿2日目","合宿3日目","1日目開始時刻","1日目終了時刻","2日目開始時刻","2日目終了時刻"]]);
+  sh.getRange(b+2,1,1,12).setValues([[old.status||"受付停止",...(old.dates||["","","",""]),...(old.campDates||["","",""]),...(old.campTimes||["","","",""])]]);
   sh.getRange(b+4,1,1,8).setValues([["セット回数",...COURSE_GRADE_KEYS]]);
   const rows=[];
   for(let n=1;n<=season.numericSets;n++)rows.push([n,"","","","","","",""]);
@@ -1866,7 +1867,7 @@ function setupCourseSpreadsheet(){
    if(idx>=0)campRows[idx]=campRows[idx].map((v,col)=>col<match.length?match[col]:v);
   });
   sh.getRange(campDataRow,1,2,6).setValues(campRows);
-  sh.getRange(b,1,1,8).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
+  sh.getRange(b,1,1,12).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
   sh.getRange(b+1,1,1,8).setFontWeight("bold").setBackground("#f3f3f3");
   sh.getRange(b+2,1,1,8).setBackground("#fff8f8");
   sh.getRange(b+4,1,1,8).setFontWeight("bold").setBackground("#f3f3f3");
@@ -1874,10 +1875,11 @@ function setupCourseSpreadsheet(){
   sh.getRange(priceStart,2,rows.length,7).setNumberFormat("#,##0");
   sh.getRange(campDataRow,2,2,5).setNumberFormat("#,##0");
   sh.getRange(b+2,2,1,7).setNumberFormat("yyyy/mm/dd");
+  sh.getRange(b+2,9,1,4).setNumberFormat("hh:mm");
   sh.getRange(b+2,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["受付中","受付停止"],true).setAllowInvalid(false).build());
  });
  sh.setFrozenRows(1);
- sh.setColumnWidths(1,8,145);
+ sh.setColumnWidths(1,12,145);
  sh.setColumnWidth(1,150);
  if(sh.getMaxRows()<52)sh.insertRowsAfter(sh.getMaxRows(),52-sh.getMaxRows());
  let app=ss.getSheetByName(COURSE_APPLICATION_SHEET);
@@ -1933,6 +1935,7 @@ function getCourseConfig_(){
   if(!ranges.length)return;
 
   const campDates=sh.getRange(b+2,6,1,3).getValues()[0].map(calendarDateKey_).filter(Boolean);
+  const campTimes=sh.getRange(b+2,9,1,4).getDisplayValues()[0].map(v=>String(v||"").trim());
   const campPrices={};
   sh.getRange(b+7+season.numericSets,1,2,6).getValues().forEach(row=>{
    const key=String(row[0]||"").trim();
@@ -1955,6 +1958,7 @@ function getCourseConfig_(){
    lessonsPerSet:season.lessonsPerSet,
    priceNote:"",
    campDates,
+   campTimes,
    campPrices
   });
  });
