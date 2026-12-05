@@ -105,7 +105,9 @@ function renderCourse(){
  current.ranges.forEach(range=>{const group=document.createElement("div");group.className="course-range";group.innerHTML="<h3>"+esc(range.label)+"</h3>";range.dates.forEach(date=>{const day=document.createElement("section");day.className="slot-day";day.innerHTML="<h4>"+fmt(date)+"</h4><div class='slot-grid'>"+timeSlots.map((slot,i)=>"<label class='slot-choice'><input type='checkbox' value='"+slot.id+"' data-index='"+i+"' data-date='"+date+"'><span>"+slot.id+"<small>"+slot.time+"</small></span></label>").join("")+"</div>";group.appendChild(day);});$("slotDays").appendChild(group);});
  $("campSection").classList.toggle("hidden",!current.campDates.length);
  
- $("campDays").innerHTML=current.campDates.length?current.campDates.map((date,i)=>"<label class='camp-choice'><input type='checkbox' checked value='"+date+"'><span><strong>"+(i+1)+"日目</strong>　"+fmt(date)+"　13:30～20:10</span></label>").join(""):"<p class='muted'>この講習の合宿日程は設定されていません。</p>";
+ const campTimes=current.campTimes||[];
+ $("campSchedule").innerHTML=current.campDates.length?current.campDates.map((date,i)=>{const start=campTimes[i*2]||"",end=campTimes[i*2+1]||"",time=start&&end?start+"～"+end:"時間未設定";return "<p><strong>"+(i+1)+"日目：</strong>"+fmt(date)+"　"+esc(time)+"</p>";}).join(""):"<p class='muted'>合宿日程は設定されていません。</p>";
+ $("campDays").innerHTML=current.campDates.length?current.campDates.map((date,i)=>{const start=campTimes[i*2]||"",end=campTimes[i*2+1]||"",time=start&&end?"　"+esc(start+"～"+end):"";return "<label class='camp-choice'><input type='checkbox' checked value='"+date+"'><span><strong>"+(i+1)+"日目</strong>　"+fmt(date)+time+"</span></label>";}).join(""):"<p class='muted'>この講習の合宿日程は設定されていません。</p>";
  updateCampSelection();
  $("slotDays").querySelectorAll("input").forEach(x=>x.addEventListener("change",()=>{
   validate();
