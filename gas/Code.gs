@@ -1870,8 +1870,8 @@ function setupCourseSpreadsheet(){
   });
   sh.getRange(campDataRow,1,2,6).setValues(campRows);
   sh.getRange(b,1,1,12).merge().setFontWeight("bold").setBackground("#E60012").setFontColor("#ffffff");
-  sh.getRange(b+1,1,1,8).setFontWeight("bold").setBackground("#f3f3f3");
-  sh.getRange(b+2,1,1,8).setBackground("#fff8f8");
+  sh.getRange(b+1,1,1,12).setFontWeight("bold").setBackground("#f3f3f3");
+  sh.getRange(b+2,1,1,12).setBackground("#fff8f8");
   sh.getRange(b+4,1,1,8).setFontWeight("bold").setBackground("#f3f3f3");
   sh.getRange(campHeaderRow,1,1,6).setFontWeight("bold").setBackground("#f3f3f3");
   sh.getRange(priceStart,2,rows.length,7).setNumberFormat("#,##0");
