@@ -1892,11 +1892,12 @@ function setupCourseSpreadsheet(){
  if(sh.getMaxRows()<52)sh.insertRowsAfter(sh.getMaxRows(),52-sh.getMaxRows());
  let app=ss.getSheetByName(COURSE_APPLICATION_SHEET);
  if(!app)app=ss.insertSheet(COURSE_APPLICATION_SHEET);
- const heads=["状態","受付日時","講習種別","生徒番号","生徒氏名","メールアドレス","学年区分","受講科目","セット数","必要コマ数","登録コマ詳細","合宿参加区分・日","講習料金","合宿料金","合計料金","連絡事項"];
+ const heads=["状態","受付日時","講習種別","生徒番号","生徒氏名","メールアドレス","学年区分","受講科目","セット数","必要コマ数","登録コマ詳細","合宿参加区分・日","講習料金","合宿料金","合計料金","連絡事項","追加テキスト購入"];
  if(!app.getLastRow())app.getRange(1,1,1,heads.length).setValues([heads]);
  else{
   const ah=app.getRange(1,1,1,Math.max(app.getLastColumn(),1)).getDisplayValues()[0];
   if(ah.length===14&&ah[0]==="状態"&&ah[12]==="料金"&&ah[13]==="連絡事項"){app.insertColumnAfter(13);app.insertColumnAfter(13);app.getRange(1,1,1,heads.length).setValues([heads]);}
+  else if(ah.length===16&&ah.join("|")==="状態|受付日時|講習種別|生徒番号|生徒氏名|メールアドレス|学年区分|受講科目|セット数|必要コマ数|登録コマ詳細|合宿参加区分・日|講習料金|合宿料金|合計料金|連絡事項"){app.insertColumnAfter(16);app.getRange(1,1,1,heads.length).setValues([heads]);}
   else if(ah.slice(0,heads.length).join("|")!==heads.join("|"))throw new Error("講習申請一覧シートの見出しが想定と異なります。データ保護のため初期設定を中止しました。");
  }
  app.setFrozenRows(1);
@@ -1976,10 +1977,10 @@ function getCourseConfig_(){
 }
 
 function submitCourseApplication_(data){
- const id=String(data.studentId||"").trim(),name=String(data.studentName||"").trim(),email=String(data.email||"").trim(),type=String(data.courseType||"").trim(),grade=String(data.grade||"").trim(),subjects=Array.isArray(data.subjects)?data.subjects.map(String):[],absence=String(data.setCount||"").trim()==="0",normalSet=String(data.normalSetCount||"").trim(),qureoSet=String(data.qureoSetCount||"").trim(),slots=Array.isArray(data.slots)?data.slots:[],camp=Array.isArray(data.campDates)?data.campDates.map(String):[],campParticipation=String(data.campParticipation||"none"),absenceReason=String(data.absenceReason||"").trim(),normalNotes=String(data.notes||"").trim(),notes=[absence?("欠席理由："+absenceReason):"",normalNotes?("連絡事項："+normalNotes):""].filter(Boolean).join("\n");
+ const id=String(data.studentId||"").trim(),name=String(data.studentName||"").trim(),email=String(data.email||"").trim(),type=String(data.courseType||"").trim(),grade=String(data.grade||"").trim(),subjects=Array.isArray(data.subjects)?data.subjects.map(String):[],absence=String(data.setCount||"").trim()==="0",normalSet=String(data.normalSetCount||"").trim(),qureoSet=String(data.qureoSetCount||"").trim(),slots=Array.isArray(data.slots)?data.slots:[],camp=Array.isArray(data.campDates)?data.campDates.map(String):[],campParticipation=String(data.campParticipation||"none"),absenceReason=String(data.absenceReason||"").trim(),additionalTextPurchase=String(data.additionalTextPurchase||"").trim(),normalNotes=String(data.notes||"").trim(),notes=[absence?("欠席理由："+absenceReason):"",normalNotes?("連絡事項："+normalNotes):""].filter(Boolean).join("\n");
  if(!/^1139\d{5}$/.test(id))throw new Error("生徒番号は1139で始まる9桁の半角数字で入力してください。");
  if(!name)throw new Error("生徒氏名を入力してください。");if(!isValidEmail_(email))throw new Error("メールアドレスの形式が正しくありません。");
- if(!["春期講習","夏期講習","冬期講習"].includes(type))throw new Error("講習種別を選択してください。");if(!COURSE_GRADE_KEYS.includes(grade))throw new Error("学年区分を選択してください。");
+ if(!["春期講習","夏期講習","冬期講習"].includes(type))throw new Error("講習種別を選択してください。");if(!COURSE_GRADE_KEYS.includes(grade))throw new Error("学年区分を選択してください。");if(!["購入する","購入しない"].includes(additionalTextPurchase))throw new Error("追加テキストの購入有無を選択してください。");
  if(!subjects.every(s=>["英語","国語","数学","理科","社会","QUREO初級","QUREO中級"].includes(s))||new Set(subjects).size!==subjects.length||subjects.includes("QUREO初級")&&subjects.includes("QUREO中級"))throw new Error("受講科目を正しく選択してください。");
  const normalSubjects=subjects.filter(s=>!s.startsWith("QUREO")),qureoSubject=subjects.find(s=>s==="QUREO初級"||s==="QUREO中級")||"";
  const season=COURSE_SEASON_CONFIG.find(x=>x.type===type);if(!season)throw new Error("講習種別を確認してください。");
@@ -2018,8 +2019,8 @@ function submitCourseApplication_(data){
  const slotText=absence?"欠席登録（コマ登録なし）":norm.map(x=>x.date+" "+x.pair).join("、")||"登録なし",campText=!conf.campDates.length?"設定なし":campParticipation==="none"?"不参加":(campParticipation==="one_day"?"1日参加":"全日参加")+"："+camp.join("、"),rangeText=conf.ranges.map(x=>x.label+"："+x.startDate+"～"+x.endDate).join("／");
  const setLabel=absence?"0セット（欠席）":["通常教科："+(normalSubjects.length?(normalSet==="通い放題"?normalSet:normalSet+"セット"):"対象なし"),"QUREO："+(qureoSubject?(qureoSet==="通い放題"?qureoSet:qureoSet+"セット"):"対象なし")].join("／"),minLabel=absence?"欠席登録":unlimited?"通い放題を含むため指定なし":String(min);
  const detail="通常教科料金："+normalFee.toLocaleString("ja-JP")+"円\nQUREO料金："+qureoFee.toLocaleString("ja-JP")+"円";
- sh.appendRow(["未確認",new Date(),type,id,name,email,grade,subjects.join("、"),setLabel,minLabel,slotText,campText,total,campFee,grandTotal,notes]);
- const body="講習登録を受け付けました。\n\n講習："+type+"\n日程："+rangeText+"\n生徒番号："+id+"\n氏名："+name+"\n学年区分："+grade+"\n受講科目："+(subjects.join("、")||"欠席登録")+"\nセット数："+setLabel+"\n必要コマ数："+minLabel+"\n登録コマ："+slotText+"\n"+detail+"\n講習料金合計："+total.toLocaleString("ja-JP")+"円\n合宿参加："+campText+"\n合宿料金："+campFee.toLocaleString("ja-JP")+"円\n合計料金："+grandTotal.toLocaleString("ja-JP")+"円\n連絡事項："+(notes||"なし")+"\n\n自立学習RED 天王台教室";
+ sh.appendRow(["未確認",new Date(),type,id,name,email,grade,subjects.join("、"),setLabel,minLabel,slotText,campText,total,campFee,grandTotal,notes,additionalTextPurchase]);
+ const body="講習登録を受け付けました。\n\n講習："+type+"\n日程："+rangeText+"\n生徒番号："+id+"\n氏名："+name+"\n学年区分："+grade+"\n受講科目："+(subjects.join("、")||"欠席登録")+"\nセット数："+setLabel+"\n必要コマ数："+minLabel+"\n登録コマ："+slotText+"\n"+detail+"\n講習料金合計："+total.toLocaleString("ja-JP")+"円\n合宿参加："+campText+"\n合宿料金："+campFee.toLocaleString("ja-JP")+"円\n合計料金："+grandTotal.toLocaleString("ja-JP")+"円\n追加テキスト購入："+additionalTextPurchase+"\n連絡事項："+(notes||"なし")+"\n\n自立学習RED 天王台教室";
  let mail=true;try{sendRedEmail_({to:email,subject:"【自立学習RED】講習登録完了_"+id,body});}catch(e){mail=false;}try{sendRedEmail_({to:ADMIN_EMAIL,subject:"【講習登録】"+name+"_"+id,body:body+"\n確認メール送付先："+email});}catch(e){mail=false;}
  return{success:true,mailSuccess:mail,message:"講習登録を受け付けました。"};
 }
