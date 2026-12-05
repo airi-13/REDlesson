@@ -1848,9 +1848,11 @@ function setupCourseSpreadsheet(){
   const b=season.baseRow,old=saved[season.type]||{};
   const priceStart=b+5,priceRows=season.numericSets+1;
   const campHeaderRow=priceStart+priceRows,campDataRow=campHeaderRow+1;
+  const defaultCampTimes=[13.5/24,(20+10/60)/24,13.5/24,(20+10/60)/24];
+  const campTimes=defaultCampTimes.map((v,i)=>old.campTimes&&old.campTimes[i]!==""&&old.campTimes[i]!=null?old.campTimes[i]:v);
   sh.getRange(b,1).setValue(season.title);
   sh.getRange(b+1,1,1,12).setValues([["受付状態","前半開始日","前半終了日","後半開始日","後半終了日","合宿1日目","合宿2日目","合宿3日目","1日目開始時刻","1日目終了時刻","2日目開始時刻","2日目終了時刻"]]);
-  sh.getRange(b+2,1,1,12).setValues([[old.status||"受付停止",...(old.dates||["","","",""]),...(old.campDates||["","",""]),...(old.campTimes||["","","",""])]]);
+  sh.getRange(b+2,1,1,12).setValues([[old.status||"受付停止",...(old.dates||["","","",""]),...(old.campDates||["","",""]),...campTimes]]);
   sh.getRange(b+4,1,1,8).setValues([["セット回数",...COURSE_GRADE_KEYS]]);
   const rows=[];
   for(let n=1;n<=season.numericSets;n++)rows.push([n,"","","","","","",""]);
