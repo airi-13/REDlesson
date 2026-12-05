@@ -1830,7 +1830,7 @@ function setupCourseSpreadsheet(){
  if(isCurrentLayout){
   COURSE_SEASON_CONFIG.forEach((season,i)=>{
    const b=oldBases[i],layout=layoutBySeason[i];
-   const times=layout==="interleaved"?[0,2,4].map(k=>sh.getRange(b+2,7+k).getDisplayValue().trim()):layout==="legacy12"?(()=>{const t=sh.getRange(b+2,9,1,4).getDisplayValues()[0];return [t[0]&&t[1]?t[0]+"～"+t[1]:"",t[2]&&t[3]?t[2]+"～"+t[3]:"",""];})():["","",""];
+   const times=layout==="interleaved"?[0,2,4].map(k=>sh.getRange(b+2,7+k).getDisplayValue().trim()):layout==="legacy12"?(()=>{const t=sh.getRange(b+2,9,1,4).getDisplayValues()[0];const range=(a,z)=>!a||!z||(a==="13:30"&&z==="20:10")?"":a+"～"+z;return [range(t[0],t[1]),range(t[2],t[3]),""];})():["","",""];
    saved[season.type]={
     status:sh.getRange(b+2,1).getValue()||"受付停止",
     dates:sh.getRange(b+2,2,1,4).getValues()[0],
