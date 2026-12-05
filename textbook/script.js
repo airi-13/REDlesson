@@ -202,3 +202,7 @@ $("submit").onclick=async()=>{
 
 refreshFilterOptions();
 renderBooks();
+if(new URLSearchParams(window.location.search).get("purchase")==="1"){
+ show("purchasePage");
+ if(!$("items").children.length)addItem();
+}
