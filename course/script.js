@@ -107,6 +107,7 @@ function renderCourse(){
  
  const campSchedule=current.campSchedule||[];
  const visibleCampDays=campSchedule.filter(item=>item.date);
+ $("campScheduleHeading").classList.toggle("hidden",!visibleCampDays.length);
  $("campSchedule").innerHTML=visibleCampDays.map(item=>"<p><strong>"+item.day+"日目：</strong>"+fmt(item.date)+(item.time?"　"+esc(item.time):"")+"</p>").join("");
  $("campDays").innerHTML=visibleCampDays.map(item=>"<label class='camp-choice'><input type='checkbox' checked value='"+item.date+"'><span><strong>"+item.day+"日目</strong>　"+fmt(item.date)+(item.time?"　"+esc(item.time):"")+"</span></label>").join("");
  updateCampSelection();
