@@ -30,7 +30,7 @@ function renderIntroPriceTables(){
  const courseRows=priceKeys.map(k=>({key:k,label:k==="通い放題"?"通い放題":k+"セット"}));
  $("ruleCoursePriceTable").innerHTML=courseRows.length&&courseGrades.length?makeTable(courseRows,courseGrades,(k,g)=>current.prices[k]&&current.prices[k][g],"セット数"):"<p class='muted'>講習料金は現在設定されていません。</p>";
  const campKeys=["1日参加","全日参加"].filter(k=>current.campPrices&&current.campPrices[k]);
- const campGrades=grades.filter(g=>campKeys.some(k=>current.campPrices[k]&&current.campPrices[k][g]!==undefined));
+ const campGrades=grades.filter(g=>campKeys.some(k=>Number(current.campPrices[k]&&current.campPrices[k][g]||0)>0));
  $("ruleCampPriceTable").innerHTML=campKeys.length&&campGrades.length?makeTable(campKeys.map(k=>({key:k,label:k})),campGrades,(k,g)=>current.campPrices[k]&&current.campPrices[k][g],"参加区分"):"<p class='muted'>合宿料金は現在設定されていません。</p>";
 }
 function campFeeAmount(){
