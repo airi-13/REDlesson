@@ -144,7 +144,8 @@ function validate(){
  $("normalSetError").textContent=normalSet&&!normalEnough?"通常教科の選択科目数以上のセット数を選択してください。":"";
  $("qureoSetError").textContent=qureoSet&&!qureoEnough?"QUREOは1セット以上を選択してください。":"";
  $("setCountError").textContent="";
- $("slotsCount").textContent=absence?"欠席登録のためコマ選択は不要です。":unlimited?"選択："+rawChosen+"枠（"+chosen+"コマ分・通い放題を含む）": "選択："+rawChosen+"枠（"+chosen+"コマ分）／必要："+needed+"コマ";
+ const slotCountMessage=absence?"欠席登録のためコマ選択は不要です。":unlimited?"選択："+rawChosen+"枠（"+chosen+"コマ分・通い放題を含む）":"選択："+rawChosen+"枠（"+chosen+"コマ分）／必要："+needed+"コマ"+(chosen>needed?"　セット数を追加してください":chosen<needed?"　受講希望コマを選択してください":"");
+ $("slotsCount").textContent=slotCountMessage;
  $("studentIdError").textContent=id&&/^1139\d{5}$/.test(id)?"":"生徒番号は1139で始まる9桁の半角数字で入力してください。";
  $("studentNameError").textContent=name?"":"氏名を入力してください。";
  $("emailError").textContent=email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?"":"メールアドレスを正しく入力してください。";
