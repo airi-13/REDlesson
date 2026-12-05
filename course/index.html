@@ -92,8 +92,16 @@
       
     </section>
     <section class="card course-block" id="priceSection">
-      <div class="section-heading"><h2>料金案内</h2></div>
-      <div id="priceDisplay" class="info-panel">講習を選択すると料金案内が表示されます。</div>
+      <div class="section-heading"><h2>確認</h2></div>
+      <div id="priceDisplay" class="info-panel">講習料金・合宿料金を確認できます。</div>
+      <div class="field" id="additionalTextPurchaseWrap">
+        <label>追加テキストの購入 <span class="required">必須</span></label>
+        <div class="subject-grid">
+          <label class="choice"><input type="radio" name="additionalTextPurchase" value="購入する"><span>購入する</span></label>
+          <label class="choice"><input type="radio" name="additionalTextPurchase" value="購入しない"><span>購入しない</span></label>
+        </div>
+        <p id="additionalTextPurchaseError" class="error"></p>
+      </div>
     </section>
     <section class="card course-block" id="contactSection">
       <div class="section-heading"><h2>連絡事項</h2></div>
@@ -106,7 +114,7 @@
     <div class="confirm-actions"><button id="backButton" class="secondary-button" type="button">入力画面に戻る</button><button id="submitButton" class="primary-button" type="button">この内容で申請する</button></div>
     <p id="loading" class="loading hidden">送信しています。しばらくお待ちください。</p>
   </section>
-  <section id="success" class="card success-card hidden"><div class="success-mark">✓</div><h2>講習登録を受け付けました</h2><p>申請内容・料金・日程の控えを、入力いただいたメールアドレス宛に送信します。必ずご確認ください。</p><a class="primary-button link-button" href="../">RED天王台教室トップへ</a></section>
+  <section id="success" class="card success-card hidden"><div class="success-mark">✓</div><h2>講習登録を受け付けました</h2><p>申請内容・料金・日程の控えを、入力いただいたメールアドレス宛に送信します。必ずご確認ください。</p><p id="textbookPurchaseLinkWrap" class="hidden">追加テキストを購入する場合は、以下から購入申請を行ってください。</p><a id="textbookPurchaseLink" class="primary-button link-button hidden" href="../textbook/?purchase=1">追加テキストの購入申請へ進む</a><a class="primary-button link-button" href="../">RED天王台教室トップへ</a></section>
   <footer>© RED天王台教室</footer>
 </main>
 <script src="../common.js?v=20261205-2"></script>
