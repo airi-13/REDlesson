@@ -233,7 +233,8 @@ $("subjects").addEventListener("change",()=>{const qChecks=[...$("subjects").que
 ["normalSetCount","qureoSetCount"].forEach(id=>$(id).addEventListener("change",()=>{updatePriceDisplay();validate();}));
 $("setCount").addEventListener("change",()=>{updateSetMode();validate();});
 form.addEventListener("input",validate);form.addEventListener("change",validate);
-form.addEventListener("submit",e=>{e.preventDefault();if(validate())showConfirm();});
+$("confirmButton").addEventListener("click",e=>{e.preventDefault();if(validate())showConfirm();});
+form.addEventListener("submit",e=>{e.preventDefault();});
 $("backButton").addEventListener("click",()=>{$("confirmation").classList.add("hidden");form.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});});
 $("submitButton").addEventListener("click",submit);
 init();
