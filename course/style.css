@@ -17,8 +17,9 @@
 
 
 /* 申請ボタンの位置・幅を統一 */
-#courseForm > .buttons{display:flex;justify-content:center;align-items:center;width:100%;margin:18px auto 0;padding:0;}
-#courseForm > .buttons > .primary-button{display:block;width:100%;max-width:360px;margin:0 auto;}
+#courseForm > .buttons{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;width:100%;margin:18px auto 0;padding:0;position:relative;z-index:2;}
+#courseForm > .buttons > .primary-button{display:block;position:relative;z-index:3;pointer-events:auto;touch-action:manipulation;width:100%;max-width:360px;margin:0 auto;flex:0 0 auto;}
+#courseForm > .buttons > .validation-summary{display:block;position:relative;width:100%;max-width:640px;margin:0 auto;pointer-events:none;}
 #confirmation .confirm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;width:100%;}
 #confirmation .confirm-actions > button{display:block;width:100%;min-width:0;margin:0;}
 @media(max-width:560px){#confirmation .confirm-actions{grid-template-columns:1fr;}}
