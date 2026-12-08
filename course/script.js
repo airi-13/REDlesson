@@ -153,7 +153,6 @@ function validate(){
  $("studentIdError").textContent=id&&/^1139\d{5}$/.test(id)?"":"生徒番号は1139で始まる9桁の半角数字で入力してください。";
  $("studentNameError").textContent=name?"":"氏名を入力してください。";
  $("emailError").textContent=email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?"":"メールアドレスを正しく入力してください。";
- $("courseTypeError").textContent=current?"":"講習種別を選択してください。";
  $("gradeError").textContent=grade?"":"学年区分を選択してください。";
  $("subjectsError").textContent=!absence&&!normal.length&&!q?"受講する科目を1つ以上選択してください。":"";
  $("absenceReasonError").textContent=absence&&!absenceReason?"欠席理由を入力してください。":"";
