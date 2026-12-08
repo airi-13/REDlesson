@@ -185,8 +185,10 @@ function validate(){
  }else if(!absenceReason)blockers.push("欠席理由");
  if(!campValid)blockers.push(campMode==="invalid"?"合宿の日程は「1日参加」または「全日参加」になるよう選択してください。":"選択した合宿参加区分の料金設定がありません。");
  $("validationSummary").innerHTML=ok?"":"確認が必要な項目：<br>"+blockers.map(x=>"・"+x).join("<br>");
- $("validationSummary").classList.toggle("hidden",ok||blockers.length===0);
- $("confirmButton").disabled=!ok;
+ if(!ok&&blockers.length===0)blockers.push("入力内容の判定に不一致があります。ページを再読み込みして、もう一度お試しください。");
+ $("validationSummary").innerHTML=ok?"":"確認が必要な項目：<br>"+blockers.map(x=>"・"+x).join("<br>");
+ $("validationSummary").classList.toggle("hidden",ok);
+ $("confirmButton").disabled=false;
  return ok;
 }
 function collect(){
