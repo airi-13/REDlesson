@@ -163,7 +163,7 @@ function validate(){
  const priceValid=absence||(normalValid&&qureoValid&&normalEnough&&qureoEnough&&priceTotal()>0);
  const campMode=selectedCampParticipation(),campKey=campMode==="one_day"?"1日参加":campMode==="all_days"?"全日参加":"",campFee=campKey?Number((current&&current.campPrices&&current.campPrices[campKey]||{})[grade]||0):0,campValid=!current||!current.campDates.length||campMode==="none"||(campMode!=="invalid"&&campFee>0);
  updateCampPrice();
- const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&$("priceAcknowledged").checked&&(absence||!!additionalTextPurchase)&&priceValid&&(absence?!!absenceReason:slotPairsValid&&chosen>=needed&&(unlimited||needed>0&&chosen===needed))&&campValid;
+ const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&(absence||$("priceAcknowledged").checked)&&(absence||!!additionalTextPurchase)&&priceValid&&(absence?!!absenceReason:slotPairsValid&&chosen>=needed&&(unlimited||needed>0&&chosen===needed))&&campValid;
  $("confirmButton").disabled=!ok;
  return ok;
 }
