@@ -163,12 +163,12 @@ function validate(){
  const priceValid=absence||(normalValid&&qureoValid&&normalEnough&&qureoEnough&&priceTotal()>0);
  const campMode=selectedCampParticipation(),campKey=campMode==="one_day"?"1日参加":campMode==="all_days"?"全日参加":"",campFee=campKey?Number((current&&current.campPrices&&current.campPrices[campKey]||{})[grade]||0):0,campValid=!current||!current.campDates.length||campMode==="none"||(campMode!=="invalid"&&campFee>0);
  updateCampPrice();
- const ok=!!current&&/^1139\\d{5}$/.test(id)&&!!name&&/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)&&!!grade&&(absence||$("priceAcknowledged").checked)&&(absence||!!additionalTextPurchase)&&priceValid&&(absence?!!absenceReason:slotPairsValid&&chosen>=needed&&(unlimited||needed>0&&chosen===needed))&&campValid;
+ const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&(absence||$("priceAcknowledged").checked)&&(absence||!!additionalTextPurchase)&&priceValid&&(absence?!!absenceReason:slotPairsValid&&chosen>=needed&&(unlimited||needed>0&&chosen===needed))&&campValid;
  const blockers=[];
  if(!current)blockers.push("講習種別を取得できていません。");
- if(!/^1139\\d{5}$/.test(id))blockers.push("生徒番号（1139で始まる9桁）");
+ if(!/^1139\d{5}$/.test(id))blockers.push("生徒番号（1139で始まる9桁）");
  if(!name)blockers.push("氏名");
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))blockers.push("メールアドレス");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))blockers.push("メールアドレス");
  if(!grade)blockers.push("学年区分");
  if(!absence){
   if(!normal.length&&!q)blockers.push("受講科目");
