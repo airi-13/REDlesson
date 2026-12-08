@@ -163,7 +163,29 @@ function validate(){
  const priceValid=absence||(normalValid&&qureoValid&&normalEnough&&qureoEnough&&priceTotal()>0);
  const campMode=selectedCampParticipation(),campKey=campMode==="one_day"?"1日参加":campMode==="all_days"?"全日参加":"",campFee=campKey?Number((current&&current.campPrices&&current.campPrices[campKey]||{})[grade]||0):0,campValid=!current||!current.campDates.length||campMode==="none"||(campMode!=="invalid"&&campFee>0);
  updateCampPrice();
- const ok=!!current&&/^1139\d{5}$/.test(id)&&!!name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!!grade&&(absence||$("priceAcknowledged").checked)&&(absence||!!additionalTextPurchase)&&priceValid&&(absence?!!absenceReason:slotPairsValid&&chosen>=needed&&(unlimited||needed>0&&chosen===needed))&&campValid;
+ const ok=!!current&&/^1139\\d{5}$/.test(id)&&!!name&&/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)&&!!grade&&(absence||$("priceAcknowledged").checked)&&(absence||!!additionalTextPurchase)&&priceValid&&(absence?!!absenceReason:slotPairsValid&&chosen>=needed&&(unlimited||needed>0&&chosen===needed))&&campValid;
+ const blockers=[];
+ if(!current)blockers.push("講習種別を取得できていません。");
+ if(!/^1139\\d{5}$/.test(id))blockers.push("生徒番号（1139で始まる9桁）");
+ if(!name)blockers.push("氏名");
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))blockers.push("メールアドレス");
+ if(!grade)blockers.push("学年区分");
+ if(!absence){
+  if(!normal.length&&!q)blockers.push("受講科目");
+  if(normal.length&&!normalSet)blockers.push("通常教科のセット数");
+  if(normal.length&&normalSet&&!normalValid)blockers.push("通常教科の料金設定（選択した学年・セット数）");
+  if(q&&!qureoSet)blockers.push("QUREOのセット数");
+  if(q&&qureoSet&&!qureoValid)blockers.push("QUREOの料金設定（選択した学年・セット数）");
+  if(!additionalTextPurchase)blockers.push("追加テキストの購入有無");
+  if(!$("priceAcknowledged").checked)blockers.push("合計料金の確認チェック");
+  if(!slotPairsValid)blockers.push("受講枠は同じ日で連続する2枠ずつ選択");
+  if(chosen<needed)blockers.push("受講コマ数が不足（あと"+Math.max(0,needed-chosen)+"コマ）");
+  if(!unlimited&&needed>0&&chosen>needed)blockers.push("受講コマ数がセット数を超過");
+  if(!normalValid||!qureoValid||!normalEnough||!qureoEnough||priceTotal()<=0)blockers.push("講習料金を計算できません。学年・科目・セット数の料金設定を確認してください。");
+ }else if(!absenceReason)blockers.push("欠席理由");
+ if(!campValid)blockers.push(campMode==="invalid"?"合宿の日程は「1日参加」または「全日参加」になるよう選択してください。":"選択した合宿参加区分の料金設定がありません。");
+ $("validationSummary").innerHTML=ok?"":"確認が必要な項目：<br>"+blockers.map(x=>"・"+x).join("<br>");
+ $("validationSummary").classList.toggle("hidden",ok||blockers.length===0);
  $("confirmButton").disabled=!ok;
  return ok;
 }
