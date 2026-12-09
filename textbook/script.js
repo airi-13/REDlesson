@@ -59,7 +59,7 @@ function renderBooks(){
  }
  notice.innerHTML=noticeHtml;
  notice.classList.toggle("hidden",!noticeHtml);
- const groupOrder={"英語":1,"数学・算数":2,"数学":2,"国語":3,"理科":4,"社会":5:6};
+ const groupOrder={"英語":1,"数学・算数":2,"数学":2,"国語":3,"理科":4,"社会":5};
  const levelOrder={"小学生":1,"中学生":2,"高校生":3};
 
  function renderSubjectGroups(levelBooks){
