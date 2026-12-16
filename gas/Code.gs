@@ -584,10 +584,22 @@ function checkMakeupDateWithinFourWeeks_(absenceDateString, makeupDateString) {
   absenceDate.setHours(0,0,0,0);
   makeupDate.setHours(0,0,0,0);
 
+  const today = new Date(Utilities.formatDate(new Date(), TIME_ZONE, "yyyy/MM/dd"));
+  today.setHours(0,0,0,0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
   const maxDate = new Date(absenceDate);
   maxDate.setDate(maxDate.getDate() + 28);
 
-  if (makeupDate < absenceDate || makeupDate > maxDate) {
+  if (makeupDate < tomorrow) {
+    return {
+      valid: false,
+      message: "振替日は明日以降の日付を選択してください。"
+    };
+  }
+
+  if (makeupDate > maxDate) {
     return {
       valid: false,
       message: "振替日は欠席日から4週間以内の日付を選択してください。"
