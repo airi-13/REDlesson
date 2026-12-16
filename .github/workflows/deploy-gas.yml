@@ -6,7 +6,6 @@ on:
       - main
     paths:
       - "gas/**"
-      - ".github/workflows/deploy-gas.yml"
   workflow_dispatch:
 
 permissions:
