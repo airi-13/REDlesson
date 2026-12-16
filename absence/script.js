@@ -92,8 +92,9 @@
     if(absenceDate.value){
       const a=parseDate(absenceDate.value);
       const max=new Date(a); max.setDate(max.getDate()+28);
+      const tomorrow=new Date(); tomorrow.setHours(0,0,0,0); tomorrow.setDate(tomorrow.getDate()+1);
       const f=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-      makeupDate.min=f(a); makeupDate.max=f(max);
+      makeupDate.min=f(tomorrow); makeupDate.max=f(max);
     }else{
       makeupDate.min=""; makeupDate.max="";
     }
@@ -129,7 +130,8 @@
       const md=parseDate(makeupDate.value), mp=selected(makeupPeriods);
       if(!md){ $("makeupDateError").textContent="振替日を選択してください。"; e.push("makeupDate"); }
       else if([0,1].includes(md.getDay())){ $("makeupDateError").textContent="日曜日・月曜日は休校日です。"; e.push("makeupDate"); }
-      else if(ad && (md<ad || md.getTime()>new Date(ad.getFullYear(),ad.getMonth(),ad.getDate()+28).getTime())){ $("makeupDateError").textContent="振替日は欠席日から4週間以内にしてください。"; e.push("makeupDate"); }
+      else if(md<=parseDate(todayString())){ $("makeupDateError").textContent="振替日は明日以降の日付を選択してください。"; e.push("makeupDate"); }
+      else if(ad && md.getTime()>new Date(ad.getFullYear(),ad.getMonth(),ad.getDate()+28).getTime()){ $("makeupDateError").textContent="振替日は欠席日から4週間以内にしてください。"; e.push("makeupDate"); }
       else $("makeupDateError").textContent="";
       if(mp.length!==ap.length || !mp.length){
         $("makeupPeriodsError").textContent=`欠席するコマ数と振替するコマ数を同じにしてください。（欠席：${ap.length}コマ／振替：${mp.length}コマ）`;
