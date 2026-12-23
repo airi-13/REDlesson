@@ -44,13 +44,22 @@
     return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${w[d.getDay()]}）`;
   }
 
-  function availablePeriods(s){ const d=parseDate(s); return d?AVAILABLE[d.getDay()]||[]:[]; }
+  // 冬期特別時間割：12/22～1/7は①～⑤のみ。12/27～1/4は全コマ休講。
+  function isWinterClosedDate(s){ return !!s && s >= "2026-12-27" && s <= "2027-01-04"; }
+  function isWinterSpecialDate(s){ return !!s && s >= "2026-12-22" && s <= "2027-01-07"; }
+  function availablePeriods(s){
+    const d=parseDate(s);
+    if(!d || isWinterClosedDate(s)) return [];
+    if(isWinterSpecialDate(s)) return ["①","②","③","④","⑤"];
+    return AVAILABLE[d.getDay()]||[];
+  }
 
   function renderPeriods(container, date, type){
     const previous = [...container.querySelectorAll("input:checked")].map(x=>x.value);
     container.innerHTML="";
     const periods=availablePeriods(date);
     if(!date){ container.innerHTML='<div class="period-disabled">日付を選択してください。</div>'; return; }
+    if(isWinterClosedDate(date)){ container.innerHTML='<div class="period-disabled">12月27日～1月4日は全コマ休講です。</div>'; return; }
     if(!periods.length){ container.innerHTML='<div class="period-disabled">日曜日・月曜日は休校日です。</div>'; return; }
     periods.forEach((p,i)=>{
       const wrap=document.createElement("div");
@@ -114,6 +123,7 @@
 
     const ad=parseDate(absenceDate.value), ap=selected(absencePeriods);
     if(!ad){ $("absenceDateError").textContent="欠席日を選択してください。"; e.push("absenceDate"); }
+    else if(isWinterClosedDate(absenceDate.value)){ $("absenceDateError").textContent="12月27日～1月4日は全コマ休講です。"; e.push("absenceDate"); }
     else if([0,1].includes(ad.getDay())){ $("absenceDateError").textContent="日曜日・月曜日は休校日です。"; e.push("absenceDate"); }
     else if(!registeredAbsence.checked && absenceDate.value<todayString()){ $("absenceDateError").textContent="過去の日付は選択できません。"; e.push("absenceDate"); }
     else $("absenceDateError").textContent="";
@@ -129,6 +139,7 @@
     }else{
       const md=parseDate(makeupDate.value), mp=selected(makeupPeriods);
       if(!md){ $("makeupDateError").textContent="振替日を選択してください。"; e.push("makeupDate"); }
+      else if(isWinterClosedDate(makeupDate.value)){ $("makeupDateError").textContent="12月27日～1月4日は全コマ休講です。"; e.push("makeupDate"); }
       else if([0,1].includes(md.getDay())){ $("makeupDateError").textContent="日曜日・月曜日は休校日です。"; e.push("makeupDate"); }
       else if(md<=parseDate(todayString())){ $("makeupDateError").textContent="振替日は明日以降の日付を選択してください。"; e.push("makeupDate"); }
       else if(ad && md.getTime()>new Date(ad.getFullYear(),ad.getMonth(),ad.getDate()+28).getTime()){ $("makeupDateError").textContent="振替日は欠席日から4週間以内にしてください。"; e.push("makeupDate"); }
