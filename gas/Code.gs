@@ -1271,7 +1271,10 @@ function migratePlanChangeSheetColumns() {
     "来月以降の受講コマ",
     "テキスト追加購入",
     "連絡事項",
-    "メールアドレス"
+    "メールアドレス",
+    "申請区分",
+    "退会理由",
+    "退会理由詳細"
   ];
 
   const migrated = migratePlanChangeSheetColumns_(sh, headers);
@@ -1305,15 +1308,7 @@ function migratePlanChangeSheetColumns_(sh, targetHeaders) {
     if (header && headerIndex[header] === undefined) headerIndex[header] = index;
   });
 
-  const missingHeaders = targetHeaders.filter(function(header) {
-    return headerIndex[header] === undefined;
-  });
-  if (missingHeaders.length) {    throw new Error(
-      "プラン変更申請シートの見出しを自動整理できません。見つからない見出し：" +
-      missingHeaders.join("、") +
-      "。既存データ保護のため登録を中止しました。"
-    );
-  }
+  
 
   // 想定外の見出しにデータがある場合は、勝手に捨てずに処理を止める。
   const unknownHeaders = oldHeaders.filter(function(header) {
@@ -1364,8 +1359,11 @@ function submitPlanChangeApplication_(data) {
   const needsTextbookPurchase = String(data.needsTextbookPurchase || "").trim();
   const notes = String(data.notes || "").trim();
   const email = String(data.email || "").trim();
+  const withdrawalReason = String(data.withdrawalReason || "").trim();
+  const withdrawalDetails = String(data.withdrawalDetails || "").trim();
+  const isWithdrawal = nextPlan === "0コマ（退会）";
 
-  const allowedPlans = ["通い放題","週4パック","週6パック","週1","週2","週3","週4","週5","週6"];
+  const allowedPlans = ["通い放題","週4パック","週6パック","週1","週2","週3","週4","週5","週6","0コマ（退会）"];
   const allowedSubjects = ["英語","数学","国語","理科","社会"];
 
   if (!/^\d+$/.test(studentId)) throw new Error("生徒番号は半角数字で入力してください。");
@@ -1377,7 +1375,7 @@ function submitPlanChangeApplication_(data) {
   if (!currentSubjects.length || !currentSubjects.every(s => allowedSubjects.includes(s))) {
     throw new Error("現在の受講教科を確認してください。");
   }
-  if (!nextSubjects.length || !nextSubjects.every(s => allowedSubjects.includes(s))) {
+  if (!isWithdrawal && (!nextSubjects.length || !nextSubjects.every(s => allowedSubjects.includes(s)))) {
     throw new Error("来月以降の受講教科を確認してください。");
   }
   if (new Set(currentSubjects).size !== currentSubjects.length || new Set(nextSubjects).size !== nextSubjects.length) {
@@ -1385,7 +1383,7 @@ function submitPlanChangeApplication_(data) {
   }
 
   const packGradeAllowed = function(plan) { if (plan === "週4パック") return grade === "中1" || grade === "中2"; if (plan === "週6パック") return grade === "中3"; return true; };
-  if (!packGradeAllowed(currentPlan) || !packGradeAllowed(nextPlan)) throw new Error("週4パックは中1・2、週6パックは中3のみ選択できます。");
+  if (!packGradeAllowed(currentPlan) || (!isWithdrawal && !packGradeAllowed(nextPlan))) throw new Error("週4パックは中1・2、週6パックは中3のみ選択できます。");
   const planMaxSlots = function(plan) { if (plan === "通い放題") return Infinity; if (plan === "週4パック") return 8; if (plan === "週6パック") return 12; const match=String(plan||"").match(/^週([1-6])$/); return match ? Number(match[1])*2 : 0; };
   const planMaxSubjects = function(plan) {
     if (plan === "通い放題") return 5;
@@ -1397,7 +1395,7 @@ function submitPlanChangeApplication_(data) {
   if (currentSubjects.length > planMaxSubjects(currentPlan)) {
     throw new Error("現在のプランで選択できる受講教科数を超えています。");
   }
-  if (nextSubjects.length > planMaxSubjects(nextPlan)) {
+  if (!isWithdrawal && nextSubjects.length > planMaxSubjects(nextPlan)) {
     throw new Error("来月以降のプランで選択できる受講教科数を超えています。");
   }
 
@@ -1409,13 +1407,14 @@ function submitPlanChangeApplication_(data) {
     }) && new Set(schedule.map(function(item) { return String(item.day) + "-" + String(item.period); })).size === schedule.length;
   };
   if (!validSchedule(currentSchedule, currentSubjects)) throw new Error("現在の受講コマを確認してください。");
-  if (!validSchedule(nextSchedule, nextSubjects)) throw new Error("来月以降の受講コマを確認してください。");
+  if (!isWithdrawal && !validSchedule(nextSchedule, nextSubjects)) throw new Error("来月以降の受講コマを確認してください。");
   if (currentSchedule.length > planMaxSlots(currentPlan)) throw new Error("現在のプランで選択できる受講コマ数を超えています。");
-  if (nextSchedule.length > planMaxSlots(nextPlan)) throw new Error("来月以降のプランで選択できる受講コマ数を超えています。");
+  if (!isWithdrawal && nextSchedule.length > planMaxSlots(nextPlan)) throw new Error("来月以降のプランで選択できる受講コマ数を超えています。");
   const formatScheduleForMail = function(schedule) {
     return schedule.map(function(item) { return String(item.day) + "曜 " + ["","①","②","③","④","⑤","⑥","⑦","⑧"][Number(item.period)] + " " + String(item.subject); }).join("、");
   };
-  if (!["あり", "なし"].includes(needsTextbookPurchase)) throw new Error("テキスト追加購入の有無を選択してください。");
+  if (isWithdrawal && !withdrawalReason) throw new Error("退会理由を選択してください。");
+  if (!isWithdrawal && !["あり", "なし"].includes(needsTextbookPurchase)) throw new Error("テキスト追加購入の有無を選択してください。");
   if (!isValidEmail_(email)) throw new Error("メールアドレスの形式が正しくありません。");
 
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -1435,7 +1434,10 @@ function submitPlanChangeApplication_(data) {
     "来月以降の受講コマ",
     "テキスト追加購入",
     "連絡事項",
-    "メールアドレス"
+    "メールアドレス",
+    "申請区分",
+    "退会理由",
+    "退会理由詳細"
   ];
 
   if (!sh) {
@@ -1463,7 +1465,10 @@ function submitPlanChangeApplication_(data) {
     formatScheduleForMail(nextSchedule),
     needsTextbookPurchase,
     notes,
-    email
+    email,
+    isWithdrawal ? "退会" : "プラン変更",
+    withdrawalReason,
+    withdrawalDetails
   ]);
   sh.getRange(sh.getLastRow(), 2).setNumberFormat("@");
 
@@ -1472,9 +1477,9 @@ function submitPlanChangeApplication_(data) {
   try {
     sendRedEmail_({
       to: email,
-      subject: "【自立学習RED】プラン変更申請完了_" + studentId,
+      subject: (isWithdrawal ? "【自立学習RED】退会申請受付_" : "【自立学習RED】プラン変更申請完了_") + studentId,
       body:
-        "プラン変更申請を受け付けました。\n\n" +
+        (isWithdrawal ? "退会申請を受け付けました。\n\n" : "プラン変更申請を受け付けました。\n\n") +
         "【生徒番号】\n" + studentId + "\n\n" +
         "【氏名】\n" + studentName + "\n\n" +
         "【学年】\n" + grade + "\n\n" +
@@ -1483,7 +1488,7 @@ function submitPlanChangeApplication_(data) {
         "【来月以降のプラン】\n" + nextPlan + "\n\n" +
         "【来月以降の受講教科】\n" + nextSubjects.join("、") + "\n\n" +
         "【現在の受講コマ】\n" + formatScheduleForMail(currentSchedule) + "\n\n" +
-        "【来月以降の受講コマ】\n" + formatScheduleForMail(nextSchedule) + "\n\n" +
+        (isWithdrawal ? "【退会理由】\n" + withdrawalReason + "\n\n【退会理由詳細】\n" + (withdrawalDetails || "なし") + "\n\n" : "【来月以降の受講コマ】\n" + formatScheduleForMail(nextSchedule) + "\n\n") +
         "【テキスト追加購入】\n" + needsTextbookPurchase + "\n\n" +
         "【連絡事項】\n" + (notes || "なし") + "\n\n" +
         "自立学習RED 天王台教室"
@@ -1495,9 +1500,9 @@ function submitPlanChangeApplication_(data) {
   try {
     sendRedEmail_({
       to: ADMIN_EMAIL,
-      subject: "【プラン変更】" + studentName + "_" + studentId,
+      subject: (isWithdrawal ? "【退会申請】" : "【プラン変更】") + studentName + "_" + studentId,
       body:
-        "プラン変更申請を受け付けました。\n\n" +
+        (isWithdrawal ? "退会申請を受け付けました。\n\n" : "プラン変更申請を受け付けました。\n\n") +
         "生徒番号：" + studentId + "\n" +
         "氏名：" + studentName + "\n" +
         "学年：" + grade + "\n" +
@@ -1506,7 +1511,7 @@ function submitPlanChangeApplication_(data) {
         "来月以降のプラン：" + nextPlan + "\n" +
         "来月以降の受講教科：" + nextSubjects.join("、") + "\n" +
         "現在の受講コマ：" + formatScheduleForMail(currentSchedule) + "\n" +
-        "来月以降の受講コマ：" + formatScheduleForMail(nextSchedule) + "\n" +
+        (isWithdrawal ? "退会理由：" + withdrawalReason + "\n退会理由詳細：" + (withdrawalDetails || "なし") + "\n" : "来月以降の受講コマ：" + formatScheduleForMail(nextSchedule) + "\n") +
         "テキスト追加購入：" + needsTextbookPurchase + "\n" +
         "連絡事項：" + (notes || "なし") + "\n" +
         "確認メール送付先：" + email    });
