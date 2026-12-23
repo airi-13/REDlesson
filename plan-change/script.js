@@ -1,9 +1,10 @@
 const GAS_URL=RED.GAS_URL;
 const subjects=["英語","数学","国語","理科","社会"];
-const plans=["通い放題","週4パック","週6パック","週1","週2","週3","週4","週5","週6"];
+const plans=["通い放題","週4パック","週6パック","週1","週2","週3","週4","週5","週6","0コマ（退会）"];
 const $=id=>document.getElementById(id);
 
 function planMaxSubjects(plan){
+  if(plan==="0コマ（退会）") return 0;
   if(plan==="通い放題") return 5;
   if(plan==="週4パック" || plan==="週6パック") return 3;
   const m=plan.match(/^週([1-6])$/);
@@ -27,7 +28,7 @@ const saturdayScheduleDays = [
   { day: "土", available: [1,2,3,4,5] }
 ];
 const periodMarks = ["①","②","③","④","⑤","⑥","⑦","⑧"];
-function planMaxSlots(plan){if(plan==="通い放題")return Infinity;if(plan==="週4パック")return 8;if(plan==="週6パック")return 12;const m=String(plan||"").match(/^週([1-6])$/);return m?Number(m[1])*2:0;}
+function planMaxSlots(plan){if(plan==="0コマ（退会）")return 0;if(plan==="通い放題")return Infinity;if(plan==="週4パック")return 8;if(plan==="週6パック")return 12;const m=String(plan||"").match(/^週([1-6])$/);return m?Number(m[1])*2:0;}
 function isPackPlan(plan){return plan==="週4パック"||plan==="週6パック";}
 function packGradeAllowed(plan,grade){if(plan==="週4パック")return grade==="中1"||grade==="中2";if(plan==="週6パック")return grade==="中3";return true;}
 function updatePackOptions(){const grade=$("grade").value;["currentPlan","nextPlan"].forEach(id=>{const select=$(id);[...select.options].forEach(option=>{if(option.value==="週4パック"||option.value==="週6パック")option.disabled=!packGradeAllowed(option.value,grade);});if(select.value&&isPackPlan(select.value)&&!packGradeAllowed(select.value,grade))select.value="";});updatePackAnnotations();updateSubjectLimits("currentPlan","currentSubjects");updateSubjectLimits("nextPlan","nextSubjects");refreshScheduleOptions("currentSchedule","currentSubjects");refreshScheduleOptions("nextSchedule","nextSubjects");}
@@ -155,6 +156,9 @@ function updatePlanNotice() {
 }
 
 $("nextPlan").addEventListener("change", updatePlanNotice);
+function updateWithdrawalFields(){const active=$("nextPlan").value==="0コマ（退会）";$("withdrawalFields").classList.toggle("hidden",!active);$("withdrawalReason").required=active;["nextSubjects","nextSchedule"].forEach(id=>{const el=$(id);const field=el.closest("fieldset");if(field)field.classList.toggle("hidden",active);});const purchase=document.querySelector(".purchase-question");if(purchase)purchase.classList.toggle("hidden",active);$("packLockNotice").classList.toggle("hidden",active);if(active){document.querySelectorAll("#nextSubjects input").forEach(x=>x.checked=false);document.querySelectorAll("#nextSchedule select").forEach(x=>x.value="");$("nextSlotCount").textContent="";$("nextScheduleValidation").textContent="";}else{$("withdrawalReason").value="";$("withdrawalDetails").value="";}updatePlanNotice();updatePackPlanRestriction();}
+$("nextPlan").addEventListener("change",updateWithdrawalFields);
+updateWithdrawalFields();
 ["currentPlan","nextPlan"].forEach(id=>$(id).addEventListener("change",()=>{updatePackAnnotations();refreshScheduleOptions(id==="currentPlan"?"currentSchedule":"nextSchedule",id==="currentPlan"?"currentSubjects":"nextSubjects");}));
 $("grade").addEventListener("change",()=>{updatePackOptions();updateNextScheduleAnnotation();});
 
@@ -220,6 +224,9 @@ $("form").addEventListener("submit",e=>{
   const needsTextbookPurchase=document.querySelector('input[name="needsTextbookPurchase"]:checked')?.value || "";
   const nextPlanNoticeChecks = [...document.querySelectorAll("#planNoticeItems input:checked")];
   const needsPlanNotice = Object.prototype.hasOwnProperty.call(noticeItems, nextPlan);
+  const isWithdrawal = nextPlan === "0コマ（退会）";
+  const withdrawalReason = $("withdrawalReason").value;
+  const withdrawalDetails = $("withdrawalDetails").value.trim();
 
 
   if(!packGradeAllowed(currentPlan,grade)||!packGradeAllowed(nextPlan,grade)){$("error").textContent="週4パックは中1・2、週6パックは中3のみ選択できます。学年とプランを確認してください。";return;}
@@ -234,9 +241,10 @@ $("form").addEventListener("submit",e=>{
   if(!currentSubjects.length) requiredErrors.push("現在の受講教科を1つ以上選択してください。");
   if(!currentSchedule.length) requiredErrors.push("現在の受講コマを選択してください。");
   if(!plans.includes(nextPlan)) requiredErrors.push("来月以降のプランを選択してください。");
-  if(!nextSubjects.length) requiredErrors.push("来月以降の受講教科を1つ以上選択してください。");
-  if(!nextSchedule.length) requiredErrors.push("来月以降の受講コマを選択してください。");
-  if(!needsTextbookPurchase) requiredErrors.push("テキストの追加購入について「あり」または「なし」を選択してください。");
+  if(!isWithdrawal && !nextSubjects.length) requiredErrors.push("来月以降の受講教科を1つ以上選択してください。");
+  if(isWithdrawal && !withdrawalReason) requiredErrors.push("退会理由を選択してください。");
+  if(!isWithdrawal && !nextSchedule.length) requiredErrors.push("来月以降の受講コマを選択してください。");
+  if(!isWithdrawal && !needsTextbookPurchase) requiredErrors.push("テキストの追加購入について「あり」または「なし」を選択してください。");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) requiredErrors.push("有効なメールアドレスを入力してください。");
   if(requiredErrors.length){
     $("error").textContent=requiredErrors.join(" ");
@@ -253,7 +261,7 @@ $("form").addEventListener("submit",e=>{
 
   const currentIsPack = ["週4パック","週6パック","通い放題"].includes(currentPlan);
   const nextIsPack = ["週4パック","週6パック","通い放題"].includes(nextPlan);
-  if (currentIsPack && !nextIsPack) {
+  if (!isWithdrawal && currentIsPack && !nextIsPack) {
     $("error").textContent = "パックは年度内変更することができません。来月以降もパックを選択してください。";
     return;
   }
@@ -263,7 +271,7 @@ $("form").addEventListener("submit",e=>{
     return;
   }
 
-  if(nextSubjects.length>nextMax){
+  if(!isWithdrawal && nextSubjects.length>nextMax){
     $("error").textContent="来月以降のプランで選択できる受講教科数を超えています。";
     return;
   }
@@ -275,12 +283,12 @@ $("form").addEventListener("submit",e=>{
     $("error").textContent=diff>0?"現在の受講コマはあと"+diff+"枠選択してください。":"現在の受講コマが"+Math.abs(diff)+"枠多く選択されています。";
     return;
   }
-  if(Number.isFinite(nextRequired) && nextSchedule.length!==nextRequired){
+  if(!isWithdrawal && Number.isFinite(nextRequired) && nextSchedule.length!==nextRequired){
     const diff=nextRequired-nextSchedule.length;
     $("error").textContent=diff>0?"来月以降の受講コマはあと"+diff+"枠選択してください。":"来月以降の受講コマが"+Math.abs(diff)+"枠多く選択されています。";
     return;
   }
-  const scheduleError=validateNextSchedule(nextSchedule,grade);
+  const scheduleError=isWithdrawal ? "" : validateNextSchedule(nextSchedule,grade);
   if(scheduleError){
     $("nextScheduleValidation").textContent=scheduleError;
     $("nextScheduleValidation").className="field-annotation field-annotation-error";
@@ -288,7 +296,7 @@ $("form").addEventListener("submit",e=>{
     $("error").textContent="来月以降の受講コマを確認してください。";
     return;
   }
-  current={action:"plan_change",studentId,studentName,grade,currentPlan,currentSubjects,currentSchedule,nextPlan,nextSubjects,nextSchedule,needsTextbookPurchase,notes,email};
+  current={action:"plan_change",studentId,studentName,grade,currentPlan,currentSubjects,currentSchedule,nextPlan,nextSubjects:isWithdrawal?[]:nextSubjects,nextSchedule:isWithdrawal?[]:nextSchedule,needsTextbookPurchase:isWithdrawal?"対象外":needsTextbookPurchase,withdrawalReason:isWithdrawal?withdrawalReason:"",withdrawalDetails:isWithdrawal?withdrawalDetails:"",notes,email};
 
   $("summary").innerHTML=
     '<p><span class="summary-label">生徒番号</span><br>'+esc(studentId)+'</p>'+
@@ -298,9 +306,7 @@ $("form").addEventListener("submit",e=>{
     '<p><span class="summary-label">現在の受講教科</span><br>'+esc(currentSubjects.join("、"))+'</p>'+
     '<p><span class="summary-label">現在の受講コマ</span><br>'+esc(formatSchedule(currentSchedule))+'</p>'+
     '<p><span class="summary-label">来月以降のプラン</span><br>'+esc(nextPlan)+'</p>'+
-    '<p><span class="summary-label">来月以降の受講教科</span><br>'+esc(nextSubjects.join("、"))+'</p>'+
-    '<p><span class="summary-label">来月以降の受講コマ</span><br>'+esc(formatSchedule(nextSchedule))+'</p>'+
-    '<p><span class="summary-label">テキストの追加購入</span><br>'+esc(needsTextbookPurchase)+'</p>'+
+    '(isWithdrawal ? '<p><span class="summary-label">退会理由</span><br>'+esc(withdrawalReason)+'</p><p><span class="summary-label">退会理由の詳細</span><br>'+esc(withdrawalDetails||"なし")+'</p>' : '<p><span class="summary-label">来月以降の受講教科</span><br>'+esc(nextSubjects.join("、"))+'</p><p><span class="summary-label">来月以降の受講コマ</span><br>'+esc(formatSchedule(nextSchedule))+'</p><p><span class="summary-label">テキストの追加購入</span><br>'+esc(needsTextbookPurchase)+'</p>')+'
     (needsPlanNotice ? '<p><span class="summary-label">注意事項の確認</span><br>'+noticeItems[nextPlan].map((item,i)=>'✓ '+esc(item)).join("<br>")+'</p>' : '')+
     '<p><span class="summary-label">連絡事項</span><br>'+esc(notes||"なし")+'</p>'+
     '<p><span class="summary-label">メールアドレス</span><br>'+esc(email)+'</p>';
