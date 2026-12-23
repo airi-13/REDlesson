@@ -49,3 +49,5 @@ fieldset{border:1px solid #dfe5eb;border-radius:10px;padding:14px}.checks{displa
 .textbook-caution{margin:4px 0 0;padding:0;border:0;background:transparent;color:#c62828;font-size:.78rem;font-weight:500;line-height:1.5}
 .field-annotation{margin:6px 0 0;padding:0;border:0;background:transparent;color:#c62828;font-size:.78rem;font-weight:500;line-height:1.5}
 .field-annotation-error{color:#c62828}
+
+.withdrawal-fields{border:1px solid #e3b2b2;background:#fffafa;margin:12px 0}.withdrawal-fields h3{margin-top:0;color:#b42318}.withdrawal-fields label{display:block;margin:12px 0}.withdrawal-fields select,.withdrawal-fields textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #ccd4de;border-radius:8px;font:inherit}
