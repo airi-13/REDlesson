@@ -306,7 +306,7 @@ $("form").addEventListener("submit",e=>{
     '<p><span class="summary-label">現在の受講教科</span><br>'+esc(currentSubjects.join("、"))+'</p>'+
     '<p><span class="summary-label">現在の受講コマ</span><br>'+esc(formatSchedule(currentSchedule))+'</p>'+
     '<p><span class="summary-label">来月以降のプラン</span><br>'+esc(nextPlan)+'</p>'+
-    '(isWithdrawal ? '<p><span class="summary-label">退会理由</span><br>'+esc(withdrawalReason)+'</p><p><span class="summary-label">退会理由の詳細</span><br>'+esc(withdrawalDetails||"なし")+'</p>' : '<p><span class="summary-label">来月以降の受講教科</span><br>'+esc(nextSubjects.join("、"))+'</p><p><span class="summary-label">来月以降の受講コマ</span><br>'+esc(formatSchedule(nextSchedule))+'</p><p><span class="summary-label">テキストの追加購入</span><br>'+esc(needsTextbookPurchase)+'</p>')+'
+    (isWithdrawal ? '<p><span class="summary-label">退会理由</span><br>'+esc(withdrawalReason)+'</p><p><span class="summary-label">退会理由の詳細</span><br>'+esc(withdrawalDetails||"なし")+'</p>' : '<p><span class="summary-label">来月以降の受講教科</span><br>'+esc(nextSubjects.join("、"))+'</p><p><span class="summary-label">来月以降の受講コマ</span><br>'+esc(formatSchedule(nextSchedule))+'</p><p><span class="summary-label">テキストの追加購入</span><br>'+esc(needsTextbookPurchase)+'</p>')+
     (needsPlanNotice ? '<p><span class="summary-label">注意事項の確認</span><br>'+noticeItems[nextPlan].map((item,i)=>'✓ '+esc(item)).join("<br>")+'</p>' : '')+
     '<p><span class="summary-label">連絡事項</span><br>'+esc(notes||"なし")+'</p>'+
     '<p><span class="summary-label">メールアドレス</span><br>'+esc(email)+'</p>';
