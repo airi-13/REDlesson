@@ -1328,7 +1328,7 @@ function migratePlanChangeSheetColumns_(sh, targetHeaders) {
     : [];
   const reorderedRows = oldRows.map(function(row) {
     return targetHeaders.map(function(header) {
-      return row[headerIndex[header]];
+      return headerIndex[header] === undefined ? "" : row[headerIndex[header]];
     });
   });
 
@@ -1486,10 +1486,10 @@ function submitPlanChangeApplication_(data) {
         "【現在のプラン】\n" + currentPlan + "\n\n" +
         "【現在の受講教科】\n" + currentSubjects.join("、") + "\n\n" +
         "【来月以降のプラン】\n" + nextPlan + "\n\n" +
-        "【来月以降の受講教科】\n" + nextSubjects.join("、") + "\n\n" +
+        (isWithdrawal ? "" : "【来月以降の受講教科】\n" + nextSubjects.join("、") + "\n\n") +
         "【現在の受講コマ】\n" + formatScheduleForMail(currentSchedule) + "\n\n" +
         (isWithdrawal ? "【退会理由】\n" + withdrawalReason + "\n\n【退会理由詳細】\n" + (withdrawalDetails || "なし") + "\n\n" : "【来月以降の受講コマ】\n" + formatScheduleForMail(nextSchedule) + "\n\n") +
-        "【テキスト追加購入】\n" + needsTextbookPurchase + "\n\n" +
+        (isWithdrawal ? "" : "【テキスト追加購入】\n" + needsTextbookPurchase + "\n\n") +
         "【連絡事項】\n" + (notes || "なし") + "\n\n" +
         "自立学習RED 天王台教室"
     });
@@ -1509,10 +1509,10 @@ function submitPlanChangeApplication_(data) {
         "現在のプラン：" + currentPlan + "\n" +
         "現在の受講教科：" + currentSubjects.join("、") + "\n" +
         "来月以降のプラン：" + nextPlan + "\n" +
-        "来月以降の受講教科：" + nextSubjects.join("、") + "\n" +
+        (isWithdrawal ? "" : "来月以降の受講教科：" + nextSubjects.join("、") + "\n") +
         "現在の受講コマ：" + formatScheduleForMail(currentSchedule) + "\n" +
         (isWithdrawal ? "退会理由：" + withdrawalReason + "\n退会理由詳細：" + (withdrawalDetails || "なし") + "\n" : "来月以降の受講コマ：" + formatScheduleForMail(nextSchedule) + "\n") +
-        "テキスト追加購入：" + needsTextbookPurchase + "\n" +
+        (isWithdrawal ? "" : "テキスト追加購入：" + needsTextbookPurchase + "\n") +
         "連絡事項：" + (notes || "なし") + "\n" +
         "確認メール送付先：" + email    });
   } catch (e) {
