@@ -167,7 +167,7 @@ function updatePackPlanRestriction() {
   const nextPlan = $("nextPlan").value;
   const packPlans = ["週4パック", "週6パック", "通い放題"];
   const currentIsPack = packPlans.includes(currentPlan);
-  const nextIsOtherPlan = nextPlan !== "" && !packPlans.includes(nextPlan);
+  const nextIsOtherPlan = nextPlan !== "" && nextPlan !== "0コマ（退会）" && !packPlans.includes(nextPlan);
 
   // 注意文は「現在パック利用中」かつ「来月以降に通常料金プランを選択」の場合だけ表示
   $("packLockNotice").classList.toggle(
