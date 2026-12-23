@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "gas/**"
+      - ".github/workflows/deploy-gas.yml"
   workflow_dispatch:
 
 permissions:
@@ -27,6 +28,23 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Validate deployment secrets
+        env:
+          CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
+          GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
+          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [ -n "${CLASP_CREDENTIALS:-}" ] || missing+=("CLASP_CREDENTIALS")
+          [ -n "${GAS_SCRIPT_ID:-}" ] || missing+=("GAS_SCRIPT_ID")
+          [ -n "${GAS_DEPLOYMENT_ID:-}" ] || missing+=("GAS_DEPLOYMENT_ID")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::GitHub Secrets が未設定です: ${missing[*]}"
+            echo "Repository Settings > Secrets and variables > Actions で設定してください。"
+            exit 1
+          fi
+
       - name: Install clasp
         run: npm install --global @google/clasp
 
@@ -34,7 +52,7 @@ jobs:
         env:
           CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
         run: |
-          mkdir -p "$HOME"
+          set -euo pipefail
           printf '%s' "$CLASP_CREDENTIALS" > "$HOME/.clasprc.json"
           chmod 600 "$HOME/.clasprc.json"
 
@@ -42,6 +60,7 @@ jobs:
         env:
           GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
         run: |
+          set -euo pipefail
           printf '{"scriptId":"%s","rootDir":"gas"}\n' "$GAS_SCRIPT_ID" > .clasp.json
 
       - name: Push source to Apps Script
