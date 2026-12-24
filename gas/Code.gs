@@ -865,7 +865,7 @@ function submitTestRangeApplication_(data) {
     throw new Error("少なくとも1教科のテスト範囲を登録してください。");
   }
 
-  const allowedSubjects = ["英語","数学","国語","理科","社会"];
+  const allowedSubjects = ["英語","数学","国語","理科","社会","QUREO初級","QUREO中級"];
   const allowedPublishers = ["東京書籍","開隆堂","三省堂","教育出版","光村図書","啓林館","大日本図書","学校図書","数研出版","帝国書院","日本文教出版","山川出版社","その他"];
   const subjectNames = subjects.map(item => String(item.subject || "").trim());
   if (new Set(subjectNames).size !== subjectNames.length) throw new Error("同じ教科を重複して登録できません。");
