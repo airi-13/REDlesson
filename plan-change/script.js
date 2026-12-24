@@ -1,5 +1,5 @@
 const GAS_URL=RED.GAS_URL;
-const subjects=["英語","数学","国語","理科","社会"];
+const subjects=["英語","数学","国語","理科","社会","QUREO初級","QUREO中級"];
 const plans=["通い放題","週4パック","週6パック","週1","週2","週3","週4","週5","週6","0コマ（退会）"];
 const $=id=>document.getElementById(id);
 
