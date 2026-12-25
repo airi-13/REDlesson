@@ -32,13 +32,11 @@ jobs:
         env:
           CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
           GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
-          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
         run: |
           set -euo pipefail
           missing=()
           [ -n "${CLASP_CREDENTIALS:-}" ] || missing+=("CLASP_CREDENTIALS")
           [ -n "${GAS_SCRIPT_ID:-}" ] || missing+=("GAS_SCRIPT_ID")
-          [ -n "${GAS_DEPLOYMENT_ID:-}" ] || missing+=("GAS_DEPLOYMENT_ID")
           if [ "${#missing[@]}" -gt 0 ]; then
             echo "::error::GitHub Secrets が未設定です: ${missing[*]}"
             echo "Repository Settings > Secrets and variables > Actions で設定してください。"
@@ -62,11 +60,12 @@ jobs:
         run: |
           set -euo pipefail
           printf '{"scriptId":"%s","rootDir":"gas"}\n' "$GAS_SCRIPT_ID" > .clasp.json
+          GAS_DEPLOYMENT_ID="$(sed -n 's/.*macros\/s\/\([^/]*\)\/exec.*/\1/p' common.js)"
+          [ -n "$GAS_DEPLOYMENT_ID" ] || { echo "::error::common.js からGASデプロイIDを取得できません"; exit 1; }
+          echo "GAS_DEPLOYMENT_ID=$GAS_DEPLOYMENT_ID" >> "$GITHUB_ENV"
 
       - name: Push source to Apps Script
         run: clasp push --force
 
       - name: Update existing web app deployment
-        env:
-          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
         run: clasp deploy --deploymentId "$GAS_DEPLOYMENT_ID" --description "GitHub Actions $GITHUB_SHA"
