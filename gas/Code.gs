@@ -451,6 +451,10 @@ function submitApplication(data) {
   sheet.getRange(nextRow, 1, 1, row.length).setValues([row]);
   sheet.getRange(nextRow, 3).setNumberFormat("@");
 
+  // スプレッドシートへの登録が完了した時点で受付結果を先に保存する。
+  // メール送信に時間がかかっても、画面側が受付完了を確認できるようにする。
+  saveSubmissionStatus_(data.requestId, { success: true, mailSuccess: true });
+
   let mailSuccess = true;
   const body =
     "欠席・振替申請を受け付けました。\n\n" +
