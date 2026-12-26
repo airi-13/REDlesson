@@ -767,6 +767,8 @@ function submitPurchaseApplication_(data) {
     items: items,
     notes: notes
   });
+  // シート登録完了をメール送信より先に画面へ通知する。
+  saveSubmissionStatus_(data.requestId, { success: true, mailSuccess: true, applicationId: applicationId });
 
   const itemLines = items.map(function(item) {
     return "・" + item.title + " × " + item.quantity;
@@ -961,6 +963,8 @@ function submitTestRangeApplication_(data) {
   const startRow = sheet.getLastRow() + 1;
   sheet.getRange(startRow, 1, rows.length, 10).setValues(rows);
   sheet.getRange(startRow, 2, rows.length, 1).setNumberFormat("@");
+  // シート登録完了をメール送信より先に画面へ通知する。
+  saveSubmissionStatus_(data.requestId, { success: true, mailSuccess: true });
 
   let mailSuccess = true;
   try {
@@ -1231,6 +1235,7 @@ function submitTestSubjectApplication_(data) {
   ensureApplicationStatusColumn_(sh);
   sh.appendRow(["未確認",new Date(),studentId,studentName,count,subjects.join("、"),purchase,notes,email]);
   sh.getRange(sh.getLastRow(),3).setNumberFormat("@");
+  saveSubmissionStatus_(data.requestId, { success: true, mailSuccess: true });
   let mailSuccess = true;
   try{sendRedEmail_({to:email,subject:"【自立学習RED】テスト対策教科登録完了_"+studentId,body:"テスト対策教科登録を受け付けました。\n\n生徒番号："+studentId+"\n氏名："+studentName+"\n通常授業受講教科数："+count+"教科\nテスト対策受講希望科目："+subjects.join("、")+"\nテキスト追加購入："+purchase+"\n\n自立学習RED 天王台教室"});}catch(e){mailSuccess=false;console.error("生徒宛のテスト対策教科メール送信に失敗しました: "+e);}
   try{sendRedEmail_({to:ADMIN_EMAIL,subject:"【テスト対策教科登録】"+studentName+"_"+studentId,body:"生徒番号："+studentId+"\n氏名："+studentName+"\n通常授業受講教科数："+count+"教科\nテスト対策："+subjects.join("、")+"\nテキスト追加購入："+purchase+"\n連絡事項："+(notes||"なし")});}catch(e){mailSuccess=false;console.error("教室宛のテスト対策教科メール送信に失敗しました: "+e);}
@@ -1271,6 +1276,7 @@ function submitTestPeriodApplication_(data) {
     sh.appendRow(["未確認",new Date(),studentId,studentName,school,grade,formatJapaneseDate_(p.date),String(p.period),getPeriodText_([String(p.period)]),notes,email]);
     sh.getRange(sh.getLastRow(),3).setNumberFormat("@");
   });
+  saveSubmissionStatus_(data.requestId, { success: true, mailSuccess: true });
   let mailSuccess = true;
   try{sendRedEmail_({to:email,subject:"【自立学習RED】テスト対策コマ登録完了_"+studentId,body:"テスト対策コマ登録を受け付けました。\n\n生徒番号："+studentId+"\n氏名："+studentName+"\n選択コマ数："+periods.length+"\n\n自立学習RED 天王台教室"});}catch(e){mailSuccess=false;console.error("生徒宛のテスト対策コマメール送信に失敗しました: "+e);}
   try{sendRedEmail_({to:ADMIN_EMAIL,subject:"【テスト対策コマ登録】"+studentName+"_"+studentId,body:"生徒番号："+studentId+"\n氏名："+studentName+"\n学校名："+school+"\n学年："+grade+"\n選択コマ数："+periods.length+"\n\n"+periods.map(p=>formatJapaneseDate_(p.date)+" "+p.period+" "+getPeriodText_([p.period])).join("\n")+"\n\n連絡事項："+(notes||"なし")});}catch(e){mailSuccess=false;console.error("教室宛のテスト対策コマメール送信に失敗しました: "+e);}
@@ -1504,6 +1510,7 @@ function submitPlanChangeApplication_(data) {
     withdrawalDetails
   ]);
   sh.getRange(sh.getLastRow(), 2).setNumberFormat("@");
+  saveSubmissionStatus_(data.requestId, { success: true, mailSuccess: true });
 
   let mailSuccess = true;
 
@@ -1610,6 +1617,7 @@ function submitExternalExamApplication_(data) {
   const date = new Date(examDate + "T00:00:00");
   const formattedDate = Utilities.formatDate(date, TIME_ZONE, "yyyy/MM/dd");
   sheet.appendRow(["未確認", new Date(), studentId, studentName, examType, formattedDate, email, notes]);
+  saveSubmissionStatus_(data.requestId, { success: true, mailSuccess: true });
 
   const studentSubject = "【自立学習RED】外部試験登録完了_" + studentId;
   const adminSubject = "【外部試験】" + studentName + "_" + studentId;
@@ -1820,6 +1828,7 @@ function submitMeetingApplication_(data) {
     formatPreference(normalized[0]), formatPreference(normalized[1]), formatPreference(normalized[2]), notes
   ];
   sheet.appendRow(rows);
+  saveSubmissionStatus_(data.requestId, { success: true, mailSuccess: true });
 
   const detail = normalized.map(function(item, index) {
     return "第" + (index + 1) + "希望：" + formatPreference(item);
@@ -2070,6 +2079,7 @@ function submitCourseApplication_(data){
  const setLabel=absence?"0セット（欠席）":["通常教科："+(normalSubjects.length?(normalSet==="通い放題"?normalSet:normalSet+"セット"):"対象なし"),"QUREO："+(qureoSubject?(qureoSet==="通い放題"?qureoSet:qureoSet+"セット"):"対象なし")].join("／"),minLabel=absence?"欠席登録":unlimited?"通い放題を含むため指定なし":String(min);
  const detail="通常教科料金："+normalFee.toLocaleString("ja-JP")+"円\nQUREO料金："+qureoFee.toLocaleString("ja-JP")+"円";
  sh.appendRow(["未確認",new Date(),type,id,name,email,grade,subjects.join("、"),setLabel,minLabel,slotText,campText,total,campFee,grandTotal,notes,additionalTextPurchase]);
+ saveSubmissionStatus_(data.requestId, { success: true, mailSuccess: true });
  const body="講習登録を受け付けました。\n\n講習："+type+"\n日程："+rangeText+"\n生徒番号："+id+"\n氏名："+name+"\n学年区分："+grade+"\n受講科目："+(subjects.join("、")||"欠席登録")+"\nセット数："+setLabel+"\n必要コマ数："+minLabel+"\n登録コマ："+slotText+"\n"+detail+"\n講習料金合計："+total.toLocaleString("ja-JP")+"円\n合宿参加："+campText+"\n合宿料金："+campFee.toLocaleString("ja-JP")+"円\n合計料金："+grandTotal.toLocaleString("ja-JP")+"円\n追加テキスト購入："+additionalTextPurchase+"\n連絡事項："+(notes||"なし")+"\n\n自立学習RED 天王台教室";
  let mail=true;try{sendRedEmail_({to:email,subject:"【自立学習RED】講習登録完了_"+id,body});}catch(e){mail=false;}try{sendRedEmail_({to:ADMIN_EMAIL,subject:"【講習登録】"+name+"_"+id,body:body+"\n確認メール送付先："+email});}catch(e){mail=false;}
  return{success:true,mailSuccess:mail,message:"講習登録を受け付けました。"};
