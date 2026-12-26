@@ -397,6 +397,8 @@ function submitApplication(data) {
 
     const makeupCheck = checkDateAndPeriods_(makeupDate, makeupPeriods);
     if (!makeupCheck.valid) throw new Error(makeupCheck.message);
+    const makeupTimeCheck = checkMakeupTimeValid_(makeupDate, makeupPeriods);
+    if (!makeupTimeCheck.valid) throw new Error(makeupTimeCheck.message);
 
     storedMakeupDate = formatJapaneseDate_(makeupDate);
     storedMakeupPeriods = getPeriodText_(makeupPeriods);
@@ -591,16 +593,13 @@ function checkMakeupDateWithinFourWeeks_(absenceDateString, makeupDateString) {
 
   const today = new Date(Utilities.formatDate(new Date(), TIME_ZONE, "yyyy/MM/dd"));
   today.setHours(0,0,0,0);
-  const tomorrow = new Date(today);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-
   const maxDate = new Date(absenceDate);
   maxDate.setDate(maxDate.getDate() + 28);
 
-  if (makeupDate < tomorrow) {
+  if (makeupDate < today) {
     return {
       valid: false,
-      message: "振替日は明日以降の日付を選択してください。"
+      message: "振替日は本日以降の日付を選択してください。"
     };
   }
 
@@ -611,6 +610,35 @@ function checkMakeupDateWithinFourWeeks_(absenceDateString, makeupDateString) {
     };
   }
 
+  return { valid: true };
+}
+
+function checkMakeupTimeValid_(dateString, periods) {
+  const date = parseDate_(dateString);
+  if (!date) return { valid: false, message: "日付が正しくありません。" };
+
+  const todayString = Utilities.formatDate(new Date(), TIME_ZONE, "yyyy-MM-dd");
+  const today = parseDate_(todayString);
+  date.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+  if (date.getTime() > today.getTime()) return { valid: true };
+  if (date.getTime() < today.getTime()) {
+    return { valid: false, message: "過去の日時は振替に選択できません。" };
+  }
+
+  const startTimes = {
+    "①":[15,0], "②":[15,45], "③":[16,30], "④":[17,15],
+    "⑤":[18,0], "⑥":[18,45], "⑦":[19,30], "⑧":[20,15]
+  };
+  const limit = new Date(Date.now() + 5 * 60 * 1000);
+  for (const period of periods) {
+    const time = startTimes[String(period)];
+    if (!time) return { valid: false, message: "振替時間が正しくありません。" };
+    const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), time[0], time[1], 0, 0);
+    if (start.getTime() < limit.getTime()) {
+      return { valid: false, message: "本日の振替は、授業開始5分前までのコマを選択してください。" };
+    }
+  }
   return { valid: true };
 }
 
