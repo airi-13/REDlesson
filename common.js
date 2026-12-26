@@ -12,12 +12,14 @@
     const requestId = "red-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
     data.requestId = requestId;
 
-    await fetch(window.RED.GAS_URL, {
+    // POSTの応答完了を待たずに送信を開始し、受付IDの状態確認を並行して行う。
+    // GAS側はスプレッドシート登録直後に受付結果を保存するため、メール送信が遅くても完了を確認できる。
+    fetch(window.RED.GAS_URL, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(data)
-    });
+    }).catch(() => {});
 
     const deadline = Date.now() + 30000;
     while (Date.now() < deadline) {
