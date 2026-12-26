@@ -94,6 +94,14 @@
     return start.getTime() >= now.getTime()+5*60*1000;
   }
 
+  function passesMakeupTimeRule(date,p){
+    if(date>todayString()) return true;
+    if(date<todayString()) return false;
+    const t=startTime(p); if(!t) return false;
+    const now=new Date(), start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),t[0],t[1]);
+    return start.getTime() >= now.getTime()+5*60*1000;
+  }
+
   function setRanges(){
     if(registeredAbsence.checked) absenceDate.min="";
     else absenceDate.min=todayString();
@@ -101,9 +109,9 @@
     if(absenceDate.value){
       const a=parseDate(absenceDate.value);
       const max=new Date(a); max.setDate(max.getDate()+28);
-      const tomorrow=new Date(); tomorrow.setHours(0,0,0,0); tomorrow.setDate(tomorrow.getDate()+1);
+      const today=parseDate(todayString());
       const f=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-      makeupDate.min=f(tomorrow); makeupDate.max=f(max);
+      makeupDate.min=f(today); makeupDate.max=f(max);
     }else{
       makeupDate.min=""; makeupDate.max="";
     }
@@ -141,11 +149,14 @@
       if(!md){ $("makeupDateError").textContent="振替日を選択してください。"; e.push("makeupDate"); }
       else if(isWinterClosedDate(makeupDate.value)){ $("makeupDateError").textContent="12月27日～1月4日は全コマ休講です。"; e.push("makeupDate"); }
       else if([0,1].includes(md.getDay())){ $("makeupDateError").textContent="日曜日・月曜日は休校日です。"; e.push("makeupDate"); }
-      else if(md<=parseDate(todayString())){ $("makeupDateError").textContent="振替日は明日以降の日付を選択してください。"; e.push("makeupDate"); }
+      else if(makeupDate.value<todayString()){ $("makeupDateError").textContent="振替日は本日以降の日付を選択してください。"; e.push("makeupDate"); }
       else if(ad && md.getTime()>new Date(ad.getFullYear(),ad.getMonth(),ad.getDate()+28).getTime()){ $("makeupDateError").textContent="振替日は欠席日から4週間以内にしてください。"; e.push("makeupDate"); }
       else $("makeupDateError").textContent="";
       if(mp.length!==ap.length || !mp.length){
         $("makeupPeriodsError").textContent=`欠席するコマ数と振替するコマ数を同じにしてください。（欠席：${ap.length}コマ／振替：${mp.length}コマ）`;
+        e.push("makeupPeriods");
+      }else if(mp.some(p=>!passesMakeupTimeRule(makeupDate.value,p))){
+        $("makeupPeriodsError").textContent="本日の振替は、授業開始5分前までのコマを選択してください。";
         e.push("makeupPeriods");
       }else if(!isConsecutive(mp)){
         $("makeupPeriodsError").textContent="複数のコマを選択する場合は、連続するコマを選択してください。";
