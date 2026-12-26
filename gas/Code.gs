@@ -1,4 +1,4 @@
-/* GitHub Actions自動デプロイ確認: 2026-12-26 */
+/* GitHub Actions自動デプロイ確認: 2026-12-26-2 */
 const SPREADSHEET_ID = "1apUqDRpkV1leEvYegYv61a22vuf2YdQYe40yzvgOb9Q";
 const ABSENCE_SHEET_NAME = "欠席振替申請";
 const PURCHASE_SHEET_NAME = "テキスト購入申請";
