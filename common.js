@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const GAS_URL="https://script.google.com/macros/s/AKfycby1q-1oxYwOgWsMgDaGvCDVg3BnTdZIeLmjrbFKMf3r53dD5DkU49D3SWXwgYxFpTo/exec";
+  const GAS_URL="https://script.google.com/macros/s/AKfycbw9aBNOwYHN9YUoSri2px918vy8P-ChwwNd-ncAVeak2Gw381JpVfvXs8RzBLMNG8ry/exec";
 
   window.RED=window.RED||{};
   window.RED.GAS_URL=GAS_URL;
